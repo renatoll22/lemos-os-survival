@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Central Lemos OS
+Comment=Painel principal Survival Edition (Offline)
+Exec=xdg-open http://127.0.0.1/
+Icon=applications-system
+Terminal=false

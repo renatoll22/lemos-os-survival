@@ -1,0 +1,10 @@
+[Unit]
+Description=Verifica presenca do HD LEMOS-DATA
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

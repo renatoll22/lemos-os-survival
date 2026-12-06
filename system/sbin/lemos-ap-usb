@@ -1,0 +1,47 @@
+#!/bin/bash
+# Mantem a rede propria offline (AP) no adaptador Wi-Fi USB sem desgastar o cartao SD.
+set -u
+[ -f /etc/lemos-os/config.env ] && . /etc/lemos-os/config.env
+AP_SSID="${AP_SSID:-LEMOS-SURVIVAL}"
+AP_PASS="${AP_PASS:-Sobrevivencia2026}"
+AP_IP="${AP_IP:-192.168.50.1}"
+AP_CH="${AP_CHANNEL:-11}"
+[ -d /run/lemos ] || install -d -m 0755 /run/lemos
+
+onboard=""
+usb=""
+for n in /sys/class/net/*; do
+  iface=$(basename "$n")
+  [ -d "$n/wireless" ] || continue
+  drv=$(basename "$(readlink -f "$n/device/driver" 2>/dev/null)" 2>/dev/null || true)
+  if [ "$drv" = "brcmfmac" ]; then
+    onboard=$iface
+  elif [ -z "$usb" ]; then
+    usb=$iface
+  fi
+done
+
+[ -n "$usb" ] || exit 0
+
+ap_active=0
+if nmcli -t -f NAME,DEVICE,STATE connection show --active 2>/dev/null | grep -Eq "^${AP_SSID}:${usb}:activat"; then
+  ap_active=1
+fi
+
+if [ "$ap_active" -eq 1 ]; then
+  cur_ch=$(nmcli -g 802-11-wireless.channel connection show "$AP_SSID" 2>/dev/null || true)
+  [ "$cur_ch" = "$AP_CH" ] && exit 0
+fi
+
+rfkill unblock wifi >/dev/null 2>&1 || true
+iw reg set BR >/dev/null 2>&1 || true
+nmcli radio wifi on >/dev/null 2>&1 || true
+
+if ! nmcli -t -f NAME connection show | grep -Fxq "$AP_SSID"; then
+  nmcli connection add type wifi ifname "$usb" con-name "$AP_SSID" ssid "$AP_SSID" >/dev/null
+fi
+
+nmcli connection modify "$AP_SSID"   connection.interface-name "$usb"   connection.autoconnect yes   connection.autoconnect-priority 50   802-11-wireless.mode ap   802-11-wireless.band bg   802-11-wireless.channel "$AP_CH"   wifi-sec.key-mgmt wpa-psk   wifi-sec.proto rsn   wifi-sec.pairwise ccmp   wifi-sec.group ccmp   wifi-sec.psk "$AP_PASS"   ipv4.method shared   ipv4.addresses "${AP_IP}/24"   ipv6.method disabled >/dev/null
+
+nmcli connection up "$AP_SSID" ifname "$usb" >/dev/null 2>&1 || true
+logger -t lemos-ap "Rede $AP_SSID ativada em $usb (canal $AP_CH)."

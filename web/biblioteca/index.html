@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca — Lemos OS Survival</title>
+<link rel="stylesheet" href="/estilo.css">
+
+</head>
+<body>
+<header class="topo">
+  <div class="topo-inner">
+    <a class="marca-wrap" href="/">
+      <div class="emblema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <div class="marca"><small>SURVIVAL EDITION // v3.0</small><strong>Lemos OS</strong></div>
+    </a>
+    <div class="topo-util">
+      <div class="pill-status"><span id="dot-rede" class="dot"></span><span id="lbl-rede">SISTEMA OFFLINE PRONTO</span></div>
+      <div class="pill-status" id="relogio-topo">--:--:--</div>
+      <button type="button" class="btn-noturno" id="btn-noturno">VISÃO NOTURNA</button>
+    </div>
+    <nav class="menu" aria-label="Navegação principal">
+      <a href="/">Início</a>
+      <a href="/emergencia.html">✚ Emergência</a>
+      <a href="/mapa.html">Mapa & Rotas</a>
+      <a href="/chat.html">Chat & Voz</a>
+      <a href="/ferramentas.html">Ferramentas</a>
+      <a class="ativo" href="/biblioteca.html">Biblioteca</a>
+      <a href="/wiki/">Wikipédia</a>
+      <a href="/cofre.html">Cofre & PDFs</a>
+      <a href="/familia.html">Família</a>
+      <a href="/midia.html">Mídia</a>
+      <a href="/radio-bh.html">Rádio</a>
+      <a href="/sistema.html">Sistema</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-box">
+      <div class="kicker">CONHECIMENTO HUMANO 100% OFFLINE</div>
+      <h1>Biblioteca de Sobrevivência</h1>
+      <p class="lede">Enciclopédia Wikipédia completa em português (Medicina com imagens, História e Geografia) rodando localmente via Kiwix + 8 manuais rápidos gravados direto no cartão SD.</p>
+      <form action="/wiki/search" method="get" style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+        <input type="search" name="pattern" placeholder="Pesquisar em todas as bases da Wikipédia offline..." style="flex:1;min-width:220px" required>
+        <button type="submit" style="margin:0">Pesquisar na Wikipédia</button>
+      </form>
+    </div>
+    <aside class="lugar">
+      <span>SERVIDOR KIWIX LOCAL</span>
+      <strong data-stat="wiki">3 bases (475 MB)</strong>
+      <p>Acessível em <code>/wiki/</code> sem internet.<br>Links externos bloqueados automaticamente.</p>
+    </aside>
+  </section>
+
+  <h2>Wikipédia Offline (Kiwix)</h2>
+  <section class="grade">
+    <a class="bloco" href="/wiki/content/wikipedia_pt_medicine_maxi/">
+      <div class="bloco-top"><div class="bloco-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg></div><span class="tag ok">294 MB · C/ IMAGENS</span></div>
+      <em>EMERGÊNCIAS &amp; SAÚDE</em>
+      <h2>Medicina Completa</h2>
+      <p>Doenças, sintomas, anatomia, primeiros socorros, medicamentos, infecções e procedimentos com ilustrações offline.</p>
+      <b>Abrir Medicina →</b>
+    </a>
+    <a class="bloco" href="/wiki/content/wikipedia_pt_history_nopic/">
+      <div class="bloco-top"><div class="bloco-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><span class="tag ok">138 MB</span></div>
+      <em>REFERÊNCIA HISTÓRICA</em>
+      <h2>História</h2>
+      <p>Artigos de história geral, ciência, engenharia, civilizações e eventos históricos em português.</p>
+      <b>Abrir História →</b>
+    </a>
+    <a class="bloco" href="/wiki/content/wikipedia_pt_geography_nopic/">
+      <div class="bloco-top"><div class="bloco-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></div><span class="tag ok">42 MB</span></div>
+      <em>TERRITÓRIO &amp; CLIMA</em>
+      <h2>Geografia</h2>
+      <p>Cidades, estados, rios, bacias hidrográficas, relevo, clima e coordenadas geográficas do Brasil e do mundo.</p>
+      <b>Abrir Geografia →</b>
+    </a>
+  </section>
+
+  <h2>Manuais Rápidos de Campo (No Cartão)</h2>
+  <section class="grade">
+    <a class="bloco" href="/biblioteca/primeiros-socorros.html"><em>EMERGÊNCIA</em><h2>Primeiros Socorros</h2><p>Sangramento, torniquete, queimadura, engasgo, inconsciência e RCP.</p><b>Ler manual →</b></a>
+    <a class="bloco" href="/biblioteca/agua.html"><em>PRIORIDADE #1</em><h2>Água Potável</h2><p>Fervura por altitude, filtragem e uso seguro de hipoclorito/alvejante.</p><b>Ler manual →</b></a>
+    <a class="bloco" href="/biblioteca/abrigo.html"><em>PROTEÇÃO</em><h2>Abrigo &amp; Fogo</h2><p>Isolamento térmico do solo, prevenção de hipotermia, monóxido e sinalização.</p><b>Ler manual →</b></a>
+    <a class="bloco" href="/biblioteca/energia.html"><em>ALIMENTAÇÃO</em><h2>Energia &amp; Solar</h2><p>Fonte 5V, baterias de lítio, painéis solares e modo de economia extrema.</p><b>Ler manual →</b></a>
+    <a class="bloco" href="/biblioteca/comunicacao.html"><em>REDE &amp; RF</em><h2>Comunicação</h2><p>Rede LEMOS-SURVIVAL, alcance Wi-Fi 2,4 GHz e recepção FM/HF com RTL-SDR.</p><b>Ler manual →</b></a>
+    <a class="bloco" href="/biblioteca/agricultura.html"><em>AUTONOMIA</em><h2>Agricultura &amp; Sementes</h2><p>Conservação de sementes, compostagem segura, irrigação e manejo de pragas.</p><b>Ler manual →</b></a>
+    <a class="bloco" href="/biblioteca/eletronica.html"><em>REPAROS</em><h2>Eletrônica Básica</h2><p>Uso seguro do multímetro, fusíveis, tensão USB 5V vs 12V e limpeza de contatos.</p><b>Ler manual →</b></a>
+    <a class="bloco" href="/biblioteca/manutencao.html"><em>SISTEMA</em><h2>Manutenção do Lemos OS</h2><p>Preservação do cartão microSD, HD externo, recuperação de rede e comandos úteis.</p><b>Ler manual →</b></a>
+  </section>
+
+  <footer>
+    <span>Lemos OS Survival Edition · Operação 100% local sem dependência de internet</span>
+    <span class="mono" data-stat="uptime">Uptime --</span>
+  </footer>
+</main>
+<script src="/lemos-ui.js"></script>
+
+<script>
+document.addEventListener("lemos:status", (ev) => {
+  const zims = (ev.detail.acervo && ev.detail.acervo.zims) || [];
+  const grid = document.querySelector("section.grade");
+  if (!grid || !zims.length) return;
+  grid.innerHTML = zims.map((z) => `
+    <a class="bloco" href="${z.url}">
+      <div class="bloco-top"><span class="tag ok">${z.tamanho_mb} MB · OFFLINE</span></div>
+      <em>KIWIX ZIM</em>
+      <h2>${z.titulo}</h2>
+      <p>${z.descricao}</p>
+      <b>Abrir base offline →</b>
+    </a>`).join("");
+});
+</script>
+</body>
+</html>

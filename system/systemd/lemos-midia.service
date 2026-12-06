@@ -1,0 +1,7 @@
+[Unit]
+Description=Monta HD de midia LEMOS-DATA quando conectado
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lemos-midia

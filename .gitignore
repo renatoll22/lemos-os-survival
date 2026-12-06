@@ -1,0 +1,23 @@
+# Arquivos binários grandes (baixados via scripts/download-assets.sh)
+*.pmtiles
+*.zim
+*.zim.part
+*.zip
+*.pbf
+web/mapa/maplibre-gl.js
+web/mapa/maplibre-gl.css
+web/mapa/pmtiles.js
+web/mapa/fontes/
+
+# Configurações e dados locais / privados
+config.env
+*.secret
+*.key
+*.pem
+road_graph.json.gz
+
+# Python / OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Comment=Console do sistema
+Exec=lxterminal
+Icon=utilities-terminal
+Terminal=false

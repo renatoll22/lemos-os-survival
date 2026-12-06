@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPS — Lemos OS Survival</title>
+<link rel="stylesheet" href="/estilo.css">
+
+</head>
+<body>
+<header class="topo">
+  <div class="topo-inner">
+    <a class="marca-wrap" href="/">
+      <div class="emblema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <div class="marca"><small>SURVIVAL EDITION // v3.0</small><strong>Lemos OS</strong></div>
+    </a>
+    <div class="topo-util">
+      <div class="pill-status"><span id="dot-rede" class="dot"></span><span id="lbl-rede">SISTEMA OFFLINE PRONTO</span></div>
+      <div class="pill-status" id="relogio-topo">--:--:--</div>
+      <button type="button" class="btn-noturno" id="btn-noturno">VISÃO NOTURNA</button>
+    </div>
+    <nav class="menu" aria-label="Navegação principal">
+      <a href="/">Início</a>
+      <a href="/emergencia.html">✚ Emergência</a>
+      <a class="ativo" href="/mapa.html">Mapa & Rotas</a>
+      <a href="/chat.html">Chat & Voz</a>
+      <a href="/ferramentas.html">Ferramentas</a>
+      <a href="/biblioteca.html">Biblioteca</a>
+      <a href="/wiki/">Wikipédia</a>
+      <a href="/cofre.html">Cofre & PDFs</a>
+      <a href="/familia.html">Família</a>
+      <a href="/midia.html">Mídia</a>
+      <a href="/radio-bh.html">Rádio</a>
+      <a href="/sistema.html">Sistema</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-box">
+      <div class="kicker">NAVEGAÇÃO POR SATÉLITE · SEM INTERNET</div>
+      <h1>GPS &amp; Posição</h1>
+      <p class="lede">Quando um receptor GNSS USB é conectado, o serviço <code>gpsd</code> fornece latitude, longitude, altitude e hora exata via satélite mesmo sem internet ou operadora.</p>
+    </div>
+    <aside class="lugar">
+      <span>COORDENADAS</span>
+      <strong class="mono" style="font-size:22px" data-stat="gps_coords">-15.7939, -47.8828</strong>
+      <p data-stat="gps_fonte">Carregando...</p>
+    </aside>
+  </section>
+  <div class="nota" id="gps-box" data-stat="gps_texto">Consultando gpsd...</div>
+  <div class="lista">
+    <p><strong>Como ativar o satélite:</strong> Conecte qualquer receptor GPS/GNSS USB compatível (como u-blox / VK-172 / GlobalSat) em uma porta USB do Raspberry Pi com visada para o céu.</p>
+    <p><strong>Uso sem mapa digital:</strong> As coordenadas decimais obtidas permitem localizar sua posição exata em mapas de papel ou informar resgate via rádio/VHF.</p>
+  </div>
+  <p><a class="botao" href="/mapa.html">Abrir no Mapa →</a></p>
+
+  <footer>
+    <span>Lemos OS Survival Edition · Operação 100% local sem dependência de internet</span>
+    <span class="mono" data-stat="uptime">Uptime --</span>
+  </footer>
+</main>
+<script src="/lemos-ui.js"></script>
+
+</body>
+</html>

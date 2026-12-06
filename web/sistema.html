@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema & Controle — Lemos OS Survival</title>
+<link rel="stylesheet" href="/estilo.css">
+
+</head>
+<body>
+<header class="topo">
+  <div class="topo-inner">
+    <a class="marca-wrap" href="/">
+      <div class="emblema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <div class="marca"><small>SURVIVAL EDITION // v3.0</small><strong>Lemos OS</strong></div>
+    </a>
+    <div class="topo-util">
+      <div class="pill-status"><span id="dot-rede" class="dot"></span><span id="lbl-rede">OFFLINE PRONTO</span></div>
+      <div class="pill-status" id="relogio-topo">--:--:--</div>
+      <button type="button" class="btn-noturno" id="btn-noturno">VISÃO NOTURNA</button>
+    </div>
+    <nav class="menu" aria-label="Navegação principal">
+      <a href="/">Início</a>
+      <a href="/emergencia.html">✚ Emergência</a>
+      <a href="/mapa.html">Mapa & Rotas</a>
+      <a href="/chat.html">Chat & Voz</a>
+      <a href="/ferramentas.html">Ferramentas</a>
+      <a href="/biblioteca.html">Biblioteca</a>
+      <a href="/wiki/">Wikipédia</a>
+      <a href="/cofre.html">Cofre & PDFs</a>
+      <a href="/familia.html">Família</a>
+      <a href="/midia.html">Mídia</a>
+      <a href="/radio-bh.html">Rádio</a>
+      <a class="ativo" href="/sistema.html">Sistema</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-box">
+      <div class="kicker">DIAGNÓSTICO &amp; CONTROLE REMOTO · RASPBERRY PI 3B</div>
+      <h1>Sistema, Energia &amp; Controle</h1>
+      <p class="lede">Monitoramento ao vivo de hardware, serviços offline, portal cativo, relógio NTP local e painel protegido por PIN para economia de bateria, rádio SDR e desligamento seguro.</p>
+    </div>
+    <aside class="lugar">
+      <span>STATUS DE ENERGIA</span>
+      <strong data-stat="energia">--</strong>
+      <p data-stat="energia_sub">Verificando alimentação...</p>
+    </aside>
+  </section>
+
+  <section class="telemetria">
+    <div class="metrica"><small>CPU / Temp</small><strong data-stat="temp">--</strong><span data-stat="load">--</span></div>
+    <div class="metrica"><small>RAM / ZRAM</small><strong data-stat="ram">--</strong><span data-stat="ram_sub">--</span><div class="bar ok"><i id="bar-ram" style="width:25%"></i></div></div>
+    <div class="metrica"><small>Cartão MicroSD</small><strong data-stat="sd">--</strong><span data-stat="sd_sub">--</span><div class="bar ok"><i id="bar-sd" style="width:15%"></i></div></div>
+    <div class="metrica"><small>HD Externo</small><strong data-stat="hd">--</strong><span data-stat="hd_sub">--</span><div class="bar"><i id="bar-hd" style="width:78%"></i></div></div>
+    <div class="metrica"><small>Hotspot Próprio</small><strong data-stat="ap">--</strong><span data-stat="ap_sub">--</span></div>
+    <div class="metrica"><small>Rede da Casa</small><strong data-stat="casa_ip">--</strong><span data-stat="casa_ssid">--</span></div>
+  </section>
+
+  <section class="grade-2">
+    <div class="painel" style="margin:0">
+      <h2 style="margin-top:0">🔐 Painel de Controle (Protegido por PIN)</h2>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0">PIN padrão inicial: <code>1234</code> (pode alterar abaixo). Protege contra toques acidentais de outros celulares na rede.</p>
+      <div style="max-width:220px;margin-bottom:12px">
+        <label class="mono" style="font-size:11px;color:var(--muted)">PIN DE CONTROLE</label>
+        <input id="ctrl-pin" type="password" inputmode="numeric" placeholder="Digite o PIN (padrão: 1234)">
+      </div>
+
+      <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
+        <span class="mono" style="font-size:11px;color:var(--accent)">ECONOMIA DE BATERIA / ENERGIA</span>
+        <div class="filtros" style="margin:8px 0">
+          <button type="button" class="ctrl-btn" data-acao="emergencia" style="margin:0">🔋 Modo Emergência (Sem Desktop)</button>
+          <button type="button" class="sec ctrl-btn" data-acao="normal" style="margin:0">🖥 Modo Normal (Com Desktop)</button>
+        </div>
+        <div class="filtros" style="margin:6px 0">
+          <button type="button" class="sec ctrl-btn" data-acao="reiniciar" data-confirm="Reiniciar o Raspberry Pi agora?" style="margin:0">↻ Reiniciar Pi</button>
+          <button type="button" class="perigo ctrl-btn" data-acao="desligar" data-confirm="Desligar o Raspberry Pi com segurança?" style="margin:0">⏻ Desligar Seguro</button>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
+        <span class="mono" style="font-size:11px;color:var(--accent)">📻 SINTONIA RÁDIO FM (RTL-SDR USB)</span>
+        <div class="filtros" style="margin:8px 0">
+          <input id="ctrl-mhz" type="number" step="0.1" min="76" max="108" value="95.7" style="width:110px">
+          <button type="button" id="btn-radio-on" style="margin:0">▶ Ouvir FM</button>
+          <button type="button" class="sec ctrl-btn" data-acao="radio-parar" style="margin:0">■ Parar</button>
+          <button type="button" class="chip-btn fm-preset" data-f="95.7">95,7 Itatiaia</button>
+          <button type="button" class="chip-btn fm-preset" data-f="100.9">100,9 Inconf.</button>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input id="ctrl-newpin" type="password" inputmode="numeric" placeholder="Novo PIN (4–8 dígitos)" style="max-width:190px">
+        <button type="button" id="btn-alterar-pin" class="sec" style="margin:0">Alterar PIN</button>
+      </div>
+      <div id="ctrl-msg" class="nota" style="display:none;margin-bottom:0"></div>
+    </div>
+
+    <div class="painel" style="margin:0">
+      <h2 style="margin-top:0">Serviços Essenciais &amp; Rede Própria</h2>
+      <div id="srv-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px">Carregando...</div>
+      <div class="lista" style="margin:0;padding:12px 14px;font-size:14px">
+        <p><strong>Portal Cativo (`LEMOS-SURVIVAL`):</strong> Celulares que entram no Wi-Fi <code>LEMOS-SURVIVAL</code> recebem aviso automático para abrir o Lemos OS (<code>http://192.168.50.1</code> ou <code>http://lemos.local</code>).</p>
+        <p><strong>Relógio NTP Local (`chrony`):</strong> Servidor de horário ativo na rede local (<code>stratum 10</code>) para manter celulares e PCs sincronizados mesmo sem internet.</p>
+        <p><strong>Compartilhamento SMB:</strong> <a href="/arquivos.html" style="color:var(--accent);text-decoration:underline">Ver caminhos Windows / Android →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Lemos OS Survival Edition v3.0 · 100% local e autônomo sem internet</span>
+    <span class="mono" data-stat="uptime">Uptime --</span>
+  </footer>
+</main>
+<script src="/lemos-ui.js"></script>
+<script>
+const SRV_NAMES = {
+  nginx: "Portal Web (Nginx)",
+  kiwix: "Wikipédia Offline (Kiwix)",
+  smbd: "Arquivos Windows (Samba)",
+  minidlna: "Servidor TV (MiniDLNA)",
+  gpsd: "Receptor Satélite (gpsd)",
+  chrony: "Relógio NTP (Chrony)",
+  lightdm: "Desktop Gráfico (LXDE)"
+};
+document.addEventListener("lemos:status", (ev) => {
+  const s = ev.detail.servicos || {};
+  document.getElementById("srv-grid").innerHTML = Object.entries(SRV_NAMES).map(([k, lbl]) => {
+    const ok = !!s[k];
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card)">
+      <span style="font-size:13.5px">${lbl}</span>
+      <span class="tag ${ok ? 'ok' : 'warn'}">${ok ? 'ATIVO' : 'INATIVO'}</span>
+    </div>`;
+  }).join("");
+});
+
+async function sendCtrl(payload) {
+  const pin = document.getElementById("ctrl-pin").value.trim();
+  const msg = document.getElementById("ctrl-msg");
+  msg.style.display = "";
+  if (!pin) { msg.className = "nota alerta"; msg.textContent = "Digite o PIN de controle primeiro."; return; }
+  const r = await fetch("/api/controle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ pin }, payload)) });
+  const d = await r.json().catch(() => ({}));
+  if (r.ok) { msg.className = "nota ok"; msg.textContent = d.mensagem || "Comando executado!"; }
+  else { msg.className = "nota alerta"; msg.textContent = d.erro || "Falha no comando."; }
+}
+
+document.querySelectorAll(".ctrl-btn").forEach((b) => {
+  b.addEventListener("click", () => {
+    if (b.dataset.confirm && !confirm(b.dataset.confirm)) return;
+    sendCtrl({ acao: b.dataset.acao });
+  });
+});
+document.getElementById("btn-radio-on").addEventListener("click", () => {
+  sendCtrl({ acao: "radio", mhz: parseFloat(document.getElementById("ctrl-mhz").value) });
+});
+document.querySelectorAll(".fm-preset").forEach((b) => {
+  b.addEventListener("click", () => { document.getElementById("ctrl-mhz").value = b.dataset.f; });
+});
+document.getElementById("btn-alterar-pin").addEventListener("click", () => {
+  sendCtrl({ acao: "alterar-pin", novo_pin: document.getElementById("ctrl-newpin").value.trim() });
+});
+</script>
+</body>
+</html>

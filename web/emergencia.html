@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergência & RCP — Lemos OS Survival</title>
+<link rel="stylesheet" href="/estilo.css">
+
+</head>
+<body>
+<header class="topo">
+  <div class="topo-inner">
+    <a class="marca-wrap" href="/">
+      <div class="emblema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <div class="marca"><small>SURVIVAL EDITION // v3.0</small><strong>Lemos OS</strong></div>
+    </a>
+    <div class="topo-util">
+      <div class="pill-status"><span id="dot-rede" class="dot"></span><span id="lbl-rede">OFFLINE PRONTO</span></div>
+      <div class="pill-status" id="relogio-topo">--:--:--</div>
+      <button type="button" class="btn-noturno" id="btn-noturno">VISÃO NOTURNA</button>
+    </div>
+    <nav class="menu" aria-label="Navegação principal">
+      <a href="/">Início</a>
+      <a class="ativo" href="/emergencia.html">✚ Emergência</a>
+      <a href="/mapa.html">Mapa & Rotas</a>
+      <a href="/chat.html">Chat & Voz</a>
+      <a href="/ferramentas.html">Ferramentas</a>
+      <a href="/biblioteca.html">Biblioteca</a>
+      <a href="/wiki/">Wikipédia</a>
+      <a href="/cofre.html">Cofre & PDFs</a>
+      <a href="/familia.html">Família</a>
+      <a href="/midia.html">Mídia</a>
+      <a href="/radio-bh.html">Rádio</a>
+      <a href="/sistema.html">Sistema</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-box">
+      <div class="kicker" style="color:var(--danger)">PROTOCOLO DE CAMPO · AÇÃO SOB ESTRESSE</div>
+      <h1>Emergência &amp; Primeiros Socorros</h1>
+      <p class="lede">Guia tátil passo a passo 100% offline. Se houver serviço de emergência ativo (SAMU <strong>192</strong> · Bombeiros <strong>193</strong> · Defesa Civil <strong>199</strong>), acione imediatamente.</p>
+    </div>
+    <aside class="lugar">
+      <span>SUPORTE RÁPIDO</span>
+      <strong style="font-size:20px">SAMU 192 · Bombeiros 193</strong>
+      <p>Hospital de Referência Local:<br><a href="/mapa.html?destino=-15.7990,-47.8860&nome=Hospital+de+Referencia" style="color:var(--accent);text-decoration:underline">Traçar rota offline no Mapa →</a></p>
+    </aside>
+  </section>
+
+  <!-- SELETOR DE TRIAGEM RAPIDA -->
+  <div class="filtros" id="triagem-tabs">
+    <button type="button" class="chip-btn ativo" data-tab="rcp">♥ Parada Cardíaca / RCP</button>
+    <button type="button" class="chip-btn" data-tab="hemorragia">🩸 Hemorragia / Torniquete</button>
+    <button type="button" class="chip-btn" data-tab="queimadura">🔥 Queimadura (Timer 20m)</button>
+    <button type="button" class="chip-btn" data-tab="engasgo">😮‍💨 Engasgo</button>
+    <button type="button" class="chip-btn" data-tab="soro">💧 Soro Caseiro (OMS)</button>
+    <button type="button" class="chip-btn" data-tab="picada">🐍 Picada Peçonhenta</button>
+    <button type="button" class="chip-btn" data-tab="termica">❄ Hipotermia / Insolação</button>
+  </div>
+
+  <!-- PAINEL 1: RCP + METRONOMO 110 BPM -->
+  <section class="painel tri-panel" id="tab-rcp">
+    <div class="grade-2">
+      <div>
+        <h2 style="margin-top:0;color:var(--danger)">Parada Cardíaca (Sem Respiração)</h2>
+        <div class="lista" style="margin:10px 0">
+          <p><strong>1. Segurança e resposta:</strong> Chame a pessoa alto e toque os ombros. Verifique se o peito sobe normalmente (até 10 segundos).</p>
+          <p><strong>2. Posição:</strong> Deite de costas em superfície rígida. Coloque a base de uma mão no <strong>centro do peito</strong> (metade inferior do esterno) e a outra mão por cima com braços esticados.</p>
+          <p><strong>3. Compressões:</strong> Empurre forte (<strong>5 a 6 cm</strong>) deixando o tórax retornar totalmente a cada batida, no ritmo de <strong>100 a 120 por minuto</strong>.</p>
+          <p><strong>4. Sem parar:</strong> Se não tiver treinamento/máscara para ventilar, faça <strong>compressões contínuas</strong>. Troque de socorrista a cada 2 minutos se houver ajuda.</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line-strong);border-radius:14px;padding:18px;text-align:center">
+        <span class="tag danger">METRÔNOMO RCP · 110 BPM</span>
+        <div id="rcp-bola" style="width:128px;height:128px;border-radius:50%;border:3px solid var(--danger);background:var(--danger-dim);display:grid;place-items:center;margin:16px 0;font-family:var(--mono);font-size:32px;font-weight:800;transition:transform 0.08s">0</div>
+        <div id="rcp-info" class="mono" style="font-size:13px;color:var(--muted);margin-bottom:12px">Ciclo 0 · Tempo 00:00</div>
+        <div class="filtros" style="justify-content:center;margin:0">
+          <button type="button" id="btn-rcp-go" class="perigo" style="margin:0;padding:11px 20px">▶ INICIAR 110 BPM</button>
+          <button type="button" id="btn-rcp-stop" class="sec" style="margin:0">■ Parar / Zerar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAINEL 2: HEMORRAGIA + CRONOMETRO TORNIQUETE -->
+  <section class="painel tri-panel" id="tab-hemorragia" style="display:none">
+    <div class="grade-2">
+      <div>
+        <h2 style="margin-top:0;color:var(--danger)">Controle de Hemorragia Grave</h2>
+        <div class="lista" style="margin:10px 0">
+          <p><strong>1. Pressão direta imediata:</strong> Aperte firme o ferimento com gaze ou pano limpo usando as duas mãos. <strong>NÃO retire o pano</strong> para conferir; se encharcar, sobreponha outro pano por cima.</p>
+          <p><strong>2. Posição e calor:</strong> Deite a vítima e cubra com manta/roupa seca (perda de sangue causa choque e queda térmica).</p>
+          <p><strong>3. Torniquete (somente membros e se pressão falhar):</strong> Use faixa larga (mín. 4–5 cm, nunca arame/barbante), 5–7 cm acima da lesão (nunca sobre articulação), aperte até o sangramento estancar e <strong>anote a hora exata</strong>. Só profissional de saúde deve soltar.</p>
+        </div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--line-strong);border-radius:14px;padding:18px">
+        <span class="tag danger">CRONÔMETRO DE TORNIQUETE</span>
+        <p style="color:var(--muted);font-size:14px">Registra o horário exato de aplicação no aparelho para informar à equipe de socorro.</p>
+        <div id="tq-hora" class="mono" style="font-size:24px;color:var(--accent);margin:10px 0">Não aplicado</div>
+        <div id="tq-decorrido" class="mono" style="font-size:15px;color:var(--text);margin-bottom:12px">Tempo decorrido: --</div>
+        <div class="filtros" style="margin:0">
+          <button type="button" id="btn-tq-marcar" class="perigo" style="margin:0">⏱ Marcar Hora Agora</button>
+          <button type="button" id="btn-tq-limpar" class="sec" style="margin:0">Limpar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAINEL 3: QUEIMADURA + TIMER 20 MIN -->
+  <section class="painel tri-panel" id="tab-queimadura" style="display:none">
+    <div class="grade-2">
+      <div>
+        <h2 style="margin-top:0">Queimaduras</h2>
+        <div class="lista" style="margin:10px 0">
+          <p><strong>1. Resfriar por 20 minutos:</strong> Coloque a área sob <strong>água corrente limpa em temperatura ambiente</strong> por 20 min contínuos.</p>
+          <p><strong>2. Retirar acessórios:</strong> Remova anéis, relógios e roupas que não estejam grudadas na pele antes de inchar.</p>
+          <p><strong>3. NUNCA usar:</strong> Gelo, pasta de dente, manteiga, óleo, clara de ovo ou pó de café. Não estoure bolhas.</p>
+          <p><strong>4. Proteger:</strong> Cubra frouxamente com pano limpo úmido ou filme plástico limpo sem apertar.</p>
+        </div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--line-strong);border-radius:14px;padding:18px;text-align:center">
+        <span class="tag warn">TIMER DE RESFRIAMENTO (20 MIN)</span>
+        <div id="qm-timer" class="mono" style="font-size:44px;color:var(--accent);margin:16px 0">20:00</div>
+        <div class="filtros" style="justify-content:center;margin:0">
+          <button type="button" id="btn-qm-start" style="margin:0">▶ Iniciar 20 min</button>
+          <button type="button" id="btn-qm-reset" class="sec" style="margin:0">Zerar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAINEL 4: ENGASGO -->
+  <section class="painel tri-panel" id="tab-engasgo" style="display:none">
+    <h2 style="margin-top:0">Engasgo (Obstrução de Vias Aéreas)</h2>
+    <div class="grade-2">
+      <div class="lista" style="margin:0">
+        <p><strong>Adulto ou criança &gt; 1 ano (consciente):</strong></p>
+        <p>• Se consegue tossir ou falar: <strong>deixe tossir</strong>, não dê tapas nem água.</p>
+        <p>• Se não emite som / não respira: posicione-se atrás, feche o punho acima do umbigo (abaixo das costelas), segure com a outra mão e faça <strong>compressões rápidas para dentro e para cima (Heimlich)</strong> alternando com 5 tapas firmes entre as escápulas.</p>
+        <p>• Se ficar inconsciente: deite no chão e inicie <strong>RCP</strong>.</p>
+      </div>
+      <div class="lista" style="margin:0">
+        <p><strong>Bebê (&lt; 1 ano):</strong></p>
+        <p>• <strong>NUNCA</strong> faça compressão abdominal (Heimlich) em bebês.</p>
+        <p>• Apoie o bebê de bruços no seu antebraço com a cabeça mais baixa que o corpo, segurando o queixo (sem apertar o pescoço) e dê <strong>5 tapas firmes</strong> nas costas.</p>
+        <p>• Vire de barriga para cima apoiado no antebraço e faça <strong>5 compressões com 2 dedos</strong> no centro do peito. Repita até desobstruir.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAINEL 5: SORO CASEIRO OMS -->
+  <section class="painel tri-panel" id="tab-soro" style="display:none">
+    <h2 style="margin-top:0">Reidratação &amp; Soro Caseiro (Receita OMS)</h2>
+    <div class="grade-2">
+      <div>
+        <label class="mono" style="font-size:11px;color:var(--muted)">VOLUME DE ÁGUA POTÁVEL / FERVIDA (LITROS)</label>
+        <input id="soro-l" type="number" min="0.25" max="20" step="0.25" value="1">
+        <div id="soro-res" class="nota ok"></div>
+      </div>
+      <div class="lista" style="margin:0">
+        <p><strong>Teste do sabor:</strong> O soro pronto <strong>nunca deve ficar mais salgado que lágrima</strong>. Excesso de sal é perigoso, especialmente para crianças.</p>
+        <p><strong>Validade:</strong> Descarte após <strong>24 horas</strong> e prepare um novo com água fervida ou clorada.</p>
+        <p><strong>Sinais de alerta:</strong> Boca seca, olhos fundos, urina muito escura/ausente, tontura ou confusão exigem reidratação imediata em goles frequentes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAINEL 6: PICADAS -->
+  <section class="painel tri-panel" id="tab-picada" style="display:none">
+    <h2 style="margin-top:0">Picadas de Cobra, Escorpião ou Aranha</h2>
+    <div class="lista" style="margin:0">
+      <p><strong>FAÇA:</strong> Mantenha a vítima calma e em <strong>repouso absoluto</strong> (andar acelera o veneno). Lave o local apenas com água e sabão. Remova anéis/pulseiras/botas antes do inchaço. Mantenha o membro na altura do coração e leve ao hospital referência (em BH: hospital de referência com soro antiofídico da sua região).</p>
+      <p><strong>NUNCA FAÇA:</strong> Não faça torniquete/garrote, não corte a pele, não tente sugar o veneno, não passe álcool, fumo, folhas ou gelo no local, e não dê bebida alcoólica.</p>
+      <p><strong>Se possível com segurança:</strong> Fotografe o animal à distância (sem tentar capturar) para ajudar a escolher o soro correto.</p>
+    </div>
+  </section>
+
+  <!-- PAINEL 7: TERMICA -->
+  <section class="painel tri-panel" id="tab-termica" style="display:none">
+    <h2 style="margin-top:0">Hipotermia &amp; Insolação</h2>
+    <div class="grade-2">
+      <div class="lista" style="margin:0">
+        <p><strong>Hipotermia (frio extremo):</strong> Retire roupas molhadas imediatamente, isole do chão, cubra cabeça e tronco com roupas secas/manta. Aqueça gradualmente (compressas mornas no pescoço, axilas e virilha). Bebida morna e açucarada <em>somente</em> se totalmente consciente. Não esfregue pele congelada nem dê álcool.</p>
+      </div>
+      <div class="lista" style="margin:0">
+        <p><strong>Insolação / Exaustão térmica:</strong> Leve imediatamente para a sombra, afrouxe roupas, molhe pele/cabeça/axilas com água fresca e abane. Ofereça água fresca ou soro caseiro em goles pequenos se consciente. Pele muito quente + confusão mental é emergência grave.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIA VISUAL SVG: NOS ESSENCIAIS + SINAIS TERRA-AR -->
+  <h2>Nós Essenciais de Campo &amp; Sinais Terra-Ar (100% Offline)</h2>
+  <section class="grade-2">
+    <div class="painel" style="margin:0">
+      <h3 style="margin-top:0">🪢 5 Nós Indispensáveis</h3>
+      <div style="display:grid;gap:10px">
+        <div style="display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px">
+          <svg width="78" height="48" viewBox="0 0 80 50" style="flex-shrink:0"><path d="M5 18 H32 C42 18 42 32 32 32 H5" fill="none" stroke="#f0a830" stroke-width="4" stroke-linecap="round"/><path d="M75 32 H48 C38 32 38 18 48 18 H75" fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/></svg>
+          <div><strong>Nó Direito (Square Knot)</strong><div style="font-size:13px;color:var(--muted)">Unir duas cordas de mesma espessura ou fechar ataduras/bandagens (<em>direita sobre esquerda, depois esquerda sobre direita</em>).</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px">
+          <svg width="78" height="48" viewBox="0 0 80 50" style="flex-shrink:0"><circle cx="24" cy="25" r="14" fill="none" stroke="#f0a830" stroke-width="3.5"/><path d="M38 25 C48 25 46 12 56 12 H75 M38 25 C48 25 50 38 60 38 H75" fill="none" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round"/></svg>
+          <div><strong>Lais de Guia (Bowline)</strong><div style="font-size:13px;color:var(--muted)">Alça fixa que <strong>nunca aperta nem escorrega</strong> sob carga e é fácil de desatar depois. Essencial para resgate e amarração de lonas.</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px">
+          <svg width="78" height="48" viewBox="0 0 80 50" style="flex-shrink:0"><rect x="33" y="4" width="14" height="42" rx="4" fill="#2a3126"/><path d="M8 14 H52 M8 36 H52 M28 14 L52 36" fill="none" stroke="#f0a830" stroke-width="3.5" stroke-linecap="round"/></svg>
+          <div><strong>Volta do Fiel (Clove Hitch)</strong><div style="font-size:13px;color:var(--muted)">Prender rapidamente uma corda em poste, tronco ou estaca de abrigo. Sempre finalize com um cote de segurança.</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px">
+          <svg width="78" height="48" viewBox="0 0 80 50" style="flex-shrink:0"><path d="M5 25 H75" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/><path d="M22 25 C22 10 34 10 34 25 C34 40 46 40 46 25 C46 10 58 10 58 25" fill="none" stroke="#f0a830" stroke-width="3.2"/></svg>
+          <div><strong>Nó Prusik (Autoblocante)</strong><div style="font-size:13px;color:var(--muted)">Laço com 3 voltas ao redor da corda principal: desliza livre quando empurrado, <strong>trava automaticamente</strong> quando puxado.</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <svg width="78" height="48" viewBox="0 0 80 50" style="flex-shrink:0"><path d="M6 20 H34 C40 20 40 30 34 30 H24" fill="none" stroke="#f0a830" stroke-width="3.5" stroke-linecap="round"/><path d="M74 30 H46 C40 30 40 20 46 20 H56" fill="none" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round"/></svg>
+          <div><strong>Nó de Pescador Duplo</strong><div style="font-size:13px;color:var(--muted)">Unir firmemente cordas molhadas, escorregadias ou linhas de pesca com altíssima resistência.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="painel" style="margin:0">
+      <h3 style="margin-top:0">✈ Sinais Terra-Ar Internacionais (Resgate)</h3>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0">Monte no chão aberto com galhos, pedras ou panos contrastantes (mínimo 3 m de altura para visibilidade aérea).</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">
+        <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center">
+          <svg width="48" height="48" viewBox="0 0 50 50"><path d="M8 8 L25 42 L42 8" fill="none" stroke="#f0a830" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div><strong>V</strong></div><small style="color:var(--muted)">Preciso de assistência</small>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center">
+          <svg width="48" height="48" viewBox="0 0 50 50"><path d="M10 10 L40 40 M40 10 L10 40" fill="none" stroke="#ff5a52" stroke-width="6" stroke-linecap="round"/></svg>
+          <div><strong>X</strong></div><small style="color:var(--muted)">Preciso de socorro médico</small>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center">
+          <svg width="48" height="48" viewBox="0 0 50 50"><path d="M10 10 L25 25 L40 10 M25 25 V44" fill="none" stroke="#4ade80" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div><strong>Y</strong></div><small style="color:var(--muted)">Sim / Afirmativo</small>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center">
+          <svg width="48" height="48" viewBox="0 0 50 50"><path d="M10 42 V8 L40 42 V8" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div><strong>N</strong></div><small style="color:var(--muted)">Não / Negativo</small>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center">
+          <svg width="48" height="48" viewBox="0 0 50 50"><path d="M8 25 H42 M30 13 L42 25 L30 37" fill="none" stroke="#f0a830" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div><strong>→</strong></div><small style="color:var(--muted)">Seguindo nesta direção</small>
+        </div>
+      </div>
+      <p style="margin-top:14px;margin-bottom:0"><a class="botao" href="/wiki/content/wikipedia_pt_medicine_maxi/">Abrir Wikipédia Médica Offline →</a></p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Lemos OS Survival Edition v3.0 · 100% local e autônomo sem internet</span>
+    <span class="mono" data-stat="uptime">Uptime --</span>
+  </footer>
+</main>
+<script src="/lemos-ui.js"></script>
+<script>
+// Abas de triagem
+document.querySelectorAll("#triagem-tabs .chip-btn").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#triagem-tabs .chip-btn").forEach((x) => x.classList.remove("ativo"));
+    b.classList.add("ativo");
+    document.querySelectorAll(".tri-panel").forEach((p) => (p.style.display = "none"));
+    document.getElementById("tab-" + b.dataset.tab).style.display = "";
+  });
+});
+
+// Metronomo RCP 110 BPM
+let rcpIv = null, rcpCount = 0, rcpStart = 0, rcpCtx = null;
+const rcpBola = document.getElementById("rcp-bola");
+const rcpInfo = document.getElementById("rcp-info");
+function rcpTick() {
+  rcpCount++;
+  const mod = ((rcpCount - 1) % 30) + 1;
+  const ciclo = Math.floor((rcpCount - 1) / 30) + 1;
+  const sec = Math.floor((Date.now() - rcpStart) / 1000);
+  const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+  const ss = String(sec % 60).padStart(2, "0");
+  rcpBola.textContent = mod;
+  rcpInfo.textContent = `Ciclo ${ciclo} · Total ${rcpCount} · Tempo ${mm}:${ss}`;
+  rcpBola.style.transform = "scale(1.12)";
+  setTimeout(() => (rcpBola.style.transform = "scale(1)"), 110);
+  try {
+    if (!rcpCtx) rcpCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (rcpCtx.state === "suspended") rcpCtx.resume();
+    const o = rcpCtx.createOscillator(), g = rcpCtx.createGain();
+    o.frequency.value = mod === 30 ? 1100 : 800;
+    g.gain.value = 0.25;
+    o.connect(g); g.connect(rcpCtx.destination);
+    o.start(); o.stop(rcpCtx.currentTime + 0.07);
+  } catch (_) {}
+}
+document.getElementById("btn-rcp-go").addEventListener("click", () => {
+  if (rcpIv) return;
+  rcpCount = 0; rcpStart = Date.now();
+  rcpTick();
+  rcpIv = setInterval(rcpTick, Math.round(60000 / 110));
+});
+document.getElementById("btn-rcp-stop").addEventListener("click", () => {
+  clearInterval(rcpIv); rcpIv = null; rcpCount = 0;
+  rcpBola.textContent = "0"; rcpInfo.textContent = "Ciclo 0 · Tempo 00:00";
+});
+
+// Cronometro Torniquete (salvo em localStorage)
+function updateTq() {
+  const ts = parseInt(localStorage.getItem("lemos_tq_ts") || "0", 10);
+  if (!ts) {
+    document.getElementById("tq-hora").textContent = "Não aplicado";
+    document.getElementById("tq-decorrido").textContent = "Tempo decorrido: --";
+    return;
+  }
+  const d = new Date(ts);
+  document.getElementById("tq-hora").textContent = "Aplicado às " + d.toLocaleTimeString("pt-BR", { hour12: false });
+  const mins = Math.floor((Date.now() - ts) / 60000);
+  const secs = Math.floor(((Date.now() - ts) % 60000) / 1000);
+  document.getElementById("tq-decorrido").textContent = `Tempo decorrido: ${mins} min ${String(secs).padStart(2, "0")}s`;
+}
+document.getElementById("btn-tq-marcar").addEventListener("click", () => { localStorage.setItem("lemos_tq_ts", String(Date.now())); updateTq(); });
+document.getElementById("btn-tq-limpar").addEventListener("click", () => { localStorage.removeItem("lemos_tq_ts"); updateTq(); });
+setInterval(updateTq, 1000); updateTq();
+
+// Timer 20 min queimadura
+let qmRem = 1200, qmIv = null;
+const qmEl = document.getElementById("qm-timer");
+function drawQm() { qmEl.textContent = String(Math.floor(qmRem / 60)).padStart(2, "0") + ":" + String(qmRem % 60).padStart(2, "0"); }
+document.getElementById("btn-qm-start").addEventListener("click", () => {
+  if (qmIv) return;
+  qmIv = setInterval(() => { if (qmRem > 0) { qmRem--; drawQm(); } else { clearInterval(qmIv); qmIv = null; } }, 1000);
+});
+document.getElementById("btn-qm-reset").addEventListener("click", () => { clearInterval(qmIv); qmIv = null; qmRem = 1200; drawQm(); });
+
+// Calculadora Soro Caseiro OMS
+function calcSoro() {
+  const L = Math.max(0.25, parseFloat(document.getElementById("soro-l").value) || 1);
+  const salG = (3.5 * L).toFixed(1);
+  const acuG = (20 * L).toFixed(0);
+  const colChaSal = (0.5 * L).toFixed(1);
+  const colChaAcu = (6 * L).toFixed(1);
+  document.getElementById("soro-res").innerHTML =
+    `<strong>Para ${L} L de água potável/fervida:</strong><br>` +
+    `• Sal de cozinha: <strong class="mono">${salG} g</strong> (≈ ${colChaSal} colher de chá rasa)<br>` +
+    `• Açúcar: <strong class="mono">${acuG} g</strong> (≈ ${colChaAcu} colheres de chá rasas ou ${(2 * L).toFixed(1)} colheres de sopa rasas)<br>` +
+    `Misture até dissolver totalmente e prove (não pode ficar mais salgado que lágrima).`;
+}
+document.getElementById("soro-l").addEventListener("input", calcSoro);
+calcSoro();
+</script>
+</body>
+</html>

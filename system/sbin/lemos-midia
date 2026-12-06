@@ -1,0 +1,21 @@
+#!/bin/bash
+# Monta automaticamente um disco rotulado LEMOS-DATA quando conectado (saida rapida sem I/O quando ausente).
+set -u
+[ -e /dev/disk/by-label/LEMOS-DATA ] || exit 0
+
+base=/srv/lemos/Midia
+[ -d "$base/Filmes" ] && [ -d "$base/Fotos" ] && [ -d "$base/Videos" ] && [ -d /mnt/dados ] ||   install -d -m 0755 "$base/Filmes" "$base/Fotos" "$base/Videos" /mnt/dados
+
+if ! findmnt -q /mnt/dados; then
+  mount /dev/disk/by-label/LEMOS-DATA /mnt/dados || exit 0
+fi
+
+for nome in Filmes Fotos Videos Mapas; do
+  [ -d "/mnt/dados/Midia/$nome" ] || install -d -m 0755 "/mnt/dados/Midia/$nome"
+  [ -d "/mnt/dados/$nome" ] || install -d -m 0755 "/mnt/dados/$nome"
+  if [ "$nome" = "Mapas" ]; then
+    findmnt -q /srv/lemos/Mapas || mount --bind "/mnt/dados/Mapas" /srv/lemos/Mapas
+  else
+    findmnt -q "$base/$nome" || mount --bind "/mnt/dados/Midia/$nome" "$base/$nome"
+  fi
+done

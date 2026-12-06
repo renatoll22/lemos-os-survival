@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Wikipédia Offline
+Comment=Medicina, Ciência, História e Geografia
+Exec=xdg-open http://127.0.0.1/wiki/
+Icon=accessories-dictionary
+Terminal=false

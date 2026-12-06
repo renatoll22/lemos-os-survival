@@ -1,0 +1,13 @@
+[Unit]
+Description=Lemos OS Survival v3.0 API (Telemetry, Routing, Vault, Chat, Family)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/sbin/lemos-api.py
+Restart=always
+RestartSec=3
+MemoryMax=140M
+
+[Install]
+WantedBy=multi-user.target

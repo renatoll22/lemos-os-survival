@@ -1,0 +1,10 @@
+[Unit]
+Description=Verifica adaptador USB da rede propria offline
+
+[Timer]
+OnBootSec=25s
+OnUnitActiveSec=3min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

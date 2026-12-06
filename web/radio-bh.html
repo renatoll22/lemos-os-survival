@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rádio — Lemos OS Survival</title>
+<link rel="stylesheet" href="/estilo.css">
+
+</head>
+<body>
+<header class="topo">
+  <div class="topo-inner">
+    <a class="marca-wrap" href="/">
+      <div class="emblema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <div class="marca"><small>SURVIVAL EDITION // v3.0</small><strong>Lemos OS</strong></div>
+    </a>
+    <div class="topo-util">
+      <div class="pill-status"><span id="dot-rede" class="dot"></span><span id="lbl-rede">SISTEMA OFFLINE PRONTO</span></div>
+      <div class="pill-status" id="relogio-topo">--:--:--</div>
+      <button type="button" class="btn-noturno" id="btn-noturno">VISÃO NOTURNA</button>
+    </div>
+    <nav class="menu" aria-label="Navegação principal">
+      <a href="/">Início</a>
+      <a href="/emergencia.html">✚ Emergência</a>
+      <a href="/mapa.html">Mapa & Rotas</a>
+      <a href="/chat.html">Chat & Voz</a>
+      <a href="/ferramentas.html">Ferramentas</a>
+      <a href="/biblioteca.html">Biblioteca</a>
+      <a href="/wiki/">Wikipédia</a>
+      <a href="/cofre.html">Cofre & PDFs</a>
+      <a href="/familia.html">Família</a>
+      <a href="/midia.html">Mídia</a>
+      <a class="ativo" href="/radio-bh.html">Rádio</a>
+      <a href="/sistema.html">Sistema</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-box">
+      <div class="kicker">ESCUTA RF · EMERGÊNCIA &amp; FM</div>
+      <h1>Rádio &amp; Frequências</h1>
+      <p class="lede">Em caso de queda global da internet, use um receptor RTL-SDR USB ou rádio portátil a pilhas nas frequências abaixo. Enquanto houver internet, as emissoras FM de BH e receptores WebSDR de Minas abrem direto por aqui.</p>
+    </div>
+    <aside class="lugar">
+      <span>RECEPTOR USB SDR</span>
+      <strong style="font-size:20px" data-stat="sdr">Verificando USB...</strong>
+      <p>Comando offline: <code>sudo lemos-radio 95.7</code><br><a href="/ferramentas.html" style="color:var(--accent);text-decoration:underline">Ver tabela completa de emergência →</a></p>
+    </aside>
+  </section>
+
+  <h2>Receptores Radioamadores WebSDR (Requer Internet)</h2>
+  <section class="grade">
+    <article class="bloco">
+      <em>MINAS GERAIS · HF</em>
+      <h2>Poços de Caldas (HF)</h2>
+      <p>Faixas de 80, 40 e 10 metros — ondas curtas e radioamadores regionais.</p>
+      <a class="botao" href="http://crapoca.websdr.com.br:8901" target="_blank" rel="noopener">Abrir receptor HF</a>
+    </article>
+    <article class="bloco">
+      <em>MINAS GERAIS · VHF/UHF</em>
+      <h2>Poços de Caldas (VHF/UHF)</h2>
+      <p>Escuta de faixas altas mantida por radioamadores mineiros.</p>
+      <a class="botao" href="http://crapoca.websdr.com.br:8073" target="_blank" rel="noopener">Abrir VHF/UHF</a>
+    </article>
+    <article class="bloco">
+      <em>INTERIOR DE SÃO PAULO</em>
+      <h2>Pardinho (2m / Satélite / HF)</h2>
+      <p>Estação amadora completa com VHF, satélite e faixas de ondas curtas.</p>
+      <a class="botao" href="https://appr.org.br" target="_blank" rel="noopener">Abrir Pardinho</a>
+    </article>
+  </section>
+
+  <h2>Emissoras FM de Belo Horizonte (Stream via Internet · Mesmas frequências no ar offline)</h2>
+  <section class="grade" id="fm"></section>
+
+  <footer>
+    <span>Lemos OS Survival Edition · Operação 100% local sem dependência de internet</span>
+    <span class="mono" data-stat="uptime">Uptime --</span>
+  </footer>
+</main>
+<script src="/lemos-ui.js"></script>
+<script>
+const radios = [
+  ["Itatiaia", "95,7 FM · Belo Horizonte (Notícias / Emergência)", "https://8903.brasilstream.com.br/stream"],
+  ["Inconfidência", "100,9 FM · Belo Horizonte (Pública / MG)", "https://ssl.zoeweb.net/proxy/inconfidencia?mp=/stream"],
+  ["BH FM", "102,1 FM · Belo Horizonte", "https://playerservices.streamtheworld.com/api/livestream-redirect/BHFMAAC.aac"],
+  ["Jovem Pan", "99,1 FM · Belo Horizonte", "https://8062.brasilstream.com.br/stream"],
+  ["Liberdade", "92,9 FM · Belo Horizonte", "https://8335.brasilstream.com.br/stream"],
+  ["98 Live / Rock", "98,3 FM · Belo Horizonte", "https://8185.brasilstream.com.br/stream"]
+];
+const caixa = document.getElementById("fm");
+for (const [nome, faixa, url] of radios) {
+  const bloco = document.createElement("article");
+  bloco.className = "bloco";
+  bloco.innerHTML = "<em>FM ABERTA</em><h2></h2><p></p>";
+  bloco.querySelector("h2").textContent = nome;
+  bloco.querySelector("p").textContent = faixa;
+  const audio = document.createElement("audio");
+  audio.controls = true;
+  audio.preload = "none";
+  audio.src = url;
+  bloco.appendChild(audio);
+  caixa.appendChild(bloco);
+}
+</script>
+</body>
+</html>

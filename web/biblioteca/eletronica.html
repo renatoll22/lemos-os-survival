@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eletrônica Básica — Lemos OS Survival</title>
+<link rel="stylesheet" href="/estilo.css">
+
+</head>
+<body>
+<header class="topo">
+  <div class="topo-inner">
+    <a class="marca-wrap" href="/">
+      <div class="emblema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <div class="marca"><small>SURVIVAL EDITION // v3.0</small><strong>Lemos OS</strong></div>
+    </a>
+    <div class="topo-util">
+      <div class="pill-status"><span id="dot-rede" class="dot"></span><span id="lbl-rede">SISTEMA OFFLINE PRONTO</span></div>
+      <div class="pill-status" id="relogio-topo">--:--:--</div>
+      <button type="button" class="btn-noturno" id="btn-noturno">VISÃO NOTURNA</button>
+    </div>
+    <nav class="menu" aria-label="Navegação principal">
+      <a href="/">Início</a>
+      <a href="/emergencia.html">✚ Emergência</a>
+      <a href="/mapa.html">Mapa & Rotas</a>
+      <a href="/chat.html">Chat & Voz</a>
+      <a href="/ferramentas.html">Ferramentas</a>
+      <a class="ativo" href="/biblioteca.html">Biblioteca</a>
+      <a href="/wiki/">Wikipédia</a>
+      <a href="/cofre.html">Cofre & PDFs</a>
+      <a href="/familia.html">Família</a>
+      <a href="/midia.html">Mídia</a>
+      <a href="/radio-bh.html">Rádio</a>
+      <a href="/sistema.html">Sistema</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-box">
+      <div class="kicker">MANUAL DE CAMPO · REPAROS</div>
+      <h1>Eletrônica Básica</h1>
+      <p style="margin:8px 0 0"><a class="botao sec" style="margin:0" href="/biblioteca.html">← Voltar para Biblioteca</a></p>
+    </div>
+    <aside class="lugar">
+      <span>CONSULTA OFFLINE</span>
+      <strong>Salvo no Cartão SD</strong>
+      <p>Informação geral de referência rápida. Em emergências médicas reais, acione socorro profissional sempre que disponível.</p>
+    </aside>
+  </section>
+  
+  <div class="lista">
+  <p><strong>Uso seguro do multímetro:</strong> Conferir a escala antes de encostar as pontas evita queimar o instrumento ou o circuito. Medição de <strong>corrente em série</strong>, <strong>tensão em paralelo</strong> e <strong>resistência sempre com o circuito desligado</strong>.</p>
+  <p><strong>Fusíveis:</strong> Fusível existe para proteger contra incêndio. Nunca substitua por fio de cobre ou papel alumínio.</p>
+  <p><strong>Tensão USB:</strong> Portas USB operam em <strong>5 volts</strong>. Jamais injete 12V de bateria automotiva diretamente sem regulador step-down (buck) regulado para 5V.</p>
+  <p><strong>Periféricos USB:</strong> O receptor RTL-SDR (recepção RF) e o módulo GPS USB podem ser conectados posteriormente sem reinstalar o sistema.</p>
+  <p><strong>Mau contato:</strong> Conectores frouxos ou oxidados falham muito antes dos componentes internos. Use limpa-contatos seco e evite lixar trilhas de circuito impresso.</p>
+</div>
+
+  <footer>
+    <span>Lemos OS Survival Edition · Operação 100% local sem dependência de internet</span>
+    <span class="mono" data-stat="uptime">Uptime --</span>
+  </footer>
+</main>
+<script src="/lemos-ui.js"></script>
+
+</body>
+</html>

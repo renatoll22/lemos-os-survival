@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha da Família — Lemos OS Survival</title>
+<link rel="stylesheet" href="/estilo.css">
+
+</head>
+<body>
+<header class="topo">
+  <div class="topo-inner">
+    <a class="marca-wrap" href="/">
+      <div class="emblema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <div class="marca"><small>SURVIVAL EDITION // v3.0</small><strong>Lemos OS</strong></div>
+    </a>
+    <div class="topo-util">
+      <div class="pill-status"><span id="dot-rede" class="dot"></span><span id="lbl-rede">OFFLINE PRONTO</span></div>
+      <div class="pill-status" id="relogio-topo">--:--:--</div>
+      <button type="button" class="btn-noturno" id="btn-noturno">VISÃO NOTURNA</button>
+    </div>
+    <nav class="menu" aria-label="Navegação principal">
+      <a href="/">Início</a>
+      <a href="/emergencia.html">✚ Emergência</a>
+      <a href="/mapa.html">Mapa & Rotas</a>
+      <a href="/chat.html">Chat & Voz</a>
+      <a href="/ferramentas.html">Ferramentas</a>
+      <a href="/biblioteca.html">Biblioteca</a>
+      <a href="/wiki/">Wikipédia</a>
+      <a href="/cofre.html">Cofre & PDFs</a>
+      <a class="ativo" href="/familia.html">Família</a>
+      <a href="/midia.html">Mídia</a>
+      <a href="/radio-bh.html">Rádio</a>
+      <a href="/sistema.html">Sistema</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-box">
+      <div class="kicker">PLANO DE CONTINGÊNCIA FAMILIAR · SALVO LOCALMENTE</div>
+      <h1>Ficha da Família &amp; Pontos de Encontro</h1>
+      <p class="lede">Dados médicos essenciais (tipo sanguíneo, alergias, medicamentos contínuos) e pontos de encontro combinados integrados com o planejador de rotas offline do mapa.</p>
+    </div>
+    <aside class="lugar">
+      <span>REGISTRO LOCAL</span>
+      <strong id="fam-count">-- pessoa(s)</strong>
+      <p>Salvo em <code>/var/lib/lemos-os/familia.json</code>.<br>Acessível de qualquer celular na rede local.</p>
+    </aside>
+  </section>
+
+  <section class="painel">
+    <div class="bloco-top"><h2 style="margin:0">🩸 Fichas Médicas da Família</h2><button type="button" id="btn-add-membro" style="margin:0">+ Adicionar Pessoa</button></div>
+    <div id="membros-box" class="grade" style="margin-top:12px">Carregando...</div>
+  </section>
+
+  <section class="painel">
+    <h2 style="margin-top:0">📍 Pontos de Encontro Combinados</h2>
+    <p class="lede" style="font-size:14px;margin-bottom:12px">Cada ponto já tem botão direto para abrir e calcular a rota offline a partir da Base no Mapa.</p>
+    <div id="encontros-box" class="grade"></div>
+  </section>
+
+  <section class="painel">
+    <h2 style="margin-top:0">📝 Protocolo &amp; Combinados Gerais</h2>
+    <textarea id="plano-nota" rows="4" placeholder="Anote regras da família, localização de chaves reservas, medicamentos, contatos fora da cidade..."></textarea>
+    <div class="filtros" style="margin-top:10px;margin-bottom:0">
+      <button type="button" id="btn-save-fam" style="margin:0">💾 Salvar Alterações no Raspberry</button>
+      <span id="fam-status" class="mono" style="font-size:13px;color:var(--ok)"></span>
+    </div>
+  </section>
+
+  <footer>
+    <span>Lemos OS Survival Edition v3.0 · 100% local e autônomo sem internet</span>
+    <span class="mono" data-stat="uptime">Uptime --</span>
+  </footer>
+</main>
+<script src="/lemos-ui.js"></script>
+<script>
+let famData = { membros: [], encontros: [], plano_nota: "" };
+function esc(s) { return String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+function renderFam() {
+  document.getElementById("fam-count").textContent = famData.membros.length + " pessoa(s)";
+  document.getElementById("plano-nota").value = famData.plano_nota || "";
+
+  const mb = document.getElementById("membros-box");
+  mb.innerHTML = famData.membros.map((m, idx) => `
+    <div class="bloco" style="min-height:auto;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="tag danger">SANGUE</span>
+        <button type="button" class="perigo del-m" data-idx="${idx}" style="margin:0;padding:3px 8px;font-size:12px">Remover</button>
+      </div>
+      <input type="text" class="m-nome" data-idx="${idx}" value="${esc(m.nome)}" placeholder="Nome completo">
+      <input type="text" class="m-sangue" data-idx="${idx}" value="${esc(m.sangue)}" placeholder="Tipo sanguíneo (ex: O+, A-)">
+      <input type="text" class="m-alergias" data-idx="${idx}" value="${esc(m.alergias)}" placeholder="Alergias conhecidas">
+      <input type="text" class="m-remedios" data-idx="${idx}" value="${esc(m.remedios)}" placeholder="Medicamentos contínuos e doses">
+      <input type="text" class="m-obs" data-idx="${idx}" value="${esc(m.obs)}" placeholder="Observações / plano / contato">
+    </div>`).join("");
+
+  mb.querySelectorAll(".del-m").forEach((b) => {
+    b.addEventListener("click", () => { famData.membros.splice(Number(b.dataset.idx), 1); renderFam(); });
+  });
+
+  const eb = document.getElementById("encontros-box");
+  eb.innerHTML = famData.encontros.map((e, idx) => {
+    const cleanCoords = (e.coords || "").replace(/\s+/g, "");
+    const rotaUrl = cleanCoords ? `/mapa.html?destino=${encodeURIComponent(cleanCoords)}&nome=${encodeURIComponent(e.local || e.nivel)}` : "/mapa.html";
+    return `
+      <div class="bloco" style="min-height:auto;gap:8px">
+        <em>${esc(e.nivel)}</em>
+        <input type="text" class="e-local" data-idx="${idx}" value="${esc(e.local)}" placeholder="Nome do ponto de encontro">
+        <input type="text" class="e-coords mono" data-idx="${idx}" value="${esc(e.coords)}" placeholder="Lat, Lon (ex: -15.7990, -47.8860)">
+        <input type="text" class="e-obs" data-idx="${idx}" value="${esc(e.obs)}" placeholder="Quando usar este ponto">
+        <a class="botao sec" style="margin:4px 0 0" href="${rotaUrl}">🗺 Traçar Rota Offline →</a>
+      </div>`;
+  }).join("");
+}
+
+function collectFam() {
+  document.querySelectorAll(".m-nome").forEach((el) => { famData.membros[el.dataset.idx].nome = el.value.trim(); });
+  document.querySelectorAll(".m-sangue").forEach((el) => { famData.membros[el.dataset.idx].sangue = el.value.trim(); });
+  document.querySelectorAll(".m-alergias").forEach((el) => { famData.membros[el.dataset.idx].alergias = el.value.trim(); });
+  document.querySelectorAll(".m-remedios").forEach((el) => { famData.membros[el.dataset.idx].remedios = el.value.trim(); });
+  document.querySelectorAll(".m-obs").forEach((el) => { famData.membros[el.dataset.idx].obs = el.value.trim(); });
+  document.querySelectorAll(".e-local").forEach((el) => { famData.encontros[el.dataset.idx].local = el.value.trim(); });
+  document.querySelectorAll(".e-coords").forEach((el) => { famData.encontros[el.dataset.idx].coords = el.value.trim(); });
+  document.querySelectorAll(".e-obs").forEach((el) => { famData.encontros[el.dataset.idx].obs = el.value.trim(); });
+  famData.plano_nota = document.getElementById("plano-nota").value;
+}
+
+document.getElementById("btn-add-membro").addEventListener("click", () => {
+  collectFam();
+  famData.membros.push({ id: "m" + Date.now(), nome: "", sangue: "", alergias: "", remedios: "", obs: "" });
+  renderFam();
+});
+
+document.getElementById("btn-save-fam").addEventListener("click", async () => {
+  collectFam();
+  const r = await fetch("/api/familia/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(famData) });
+  const st = document.getElementById("fam-status");
+  if (r.ok) { st.textContent = "✓ Salvo no Raspberry Pi!"; renderFam(); setTimeout(() => (st.textContent = ""), 3500); }
+  else { st.textContent = "Erro ao salvar."; }
+});
+
+fetch("/api/familia", { cache: "no-store" }).then((r) => r.json()).then((d) => { famData = d; renderFam(); });
+</script>
+</body>
+</html>

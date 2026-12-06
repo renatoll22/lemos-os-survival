@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferramentas — Lemos OS Survival</title>
+<link rel="stylesheet" href="/estilo.css">
+
+</head>
+<body>
+<header class="topo">
+  <div class="topo-inner">
+    <a class="marca-wrap" href="/">
+      <div class="emblema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <div class="marca"><small>SURVIVAL EDITION // v3.0</small><strong>Lemos OS</strong></div>
+    </a>
+    <div class="topo-util">
+      <div class="pill-status"><span id="dot-rede" class="dot"></span><span id="lbl-rede">SISTEMA OFFLINE PRONTO</span></div>
+      <div class="pill-status" id="relogio-topo">--:--:--</div>
+      <button type="button" class="btn-noturno" id="btn-noturno">VISÃO NOTURNA</button>
+    </div>
+    <nav class="menu" aria-label="Navegação principal">
+      <a href="/">Início</a>
+      <a href="/emergencia.html">✚ Emergência</a>
+      <a href="/mapa.html">Mapa & Rotas</a>
+      <a href="/chat.html">Chat & Voz</a>
+      <a class="ativo" href="/ferramentas.html">Ferramentas</a>
+      <a href="/biblioteca.html">Biblioteca</a>
+      <a href="/wiki/">Wikipédia</a>
+      <a href="/cofre.html">Cofre & PDFs</a>
+      <a href="/familia.html">Família</a>
+      <a href="/midia.html">Mídia</a>
+      <a href="/radio-bh.html">Rádio</a>
+      <a href="/sistema.html">Sistema</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-box">
+      <div class="kicker">UTILITÁRIOS DE CAMPO · 100% OFFLINE</div>
+      <h1>Kit de Sobrevivência</h1>
+      <p class="lede">Ferramentas interativas que rodam direto no navegador e no Raspberry Pi sem internet: sinalizador Morse/S.O.S, purificação de água, cálculo de baterias, checklist sincronizado, frequências de emergência e conversor de unidades.</p>
+    </div>
+    <aside class="lugar">
+      <span>PRONTIDÃO DO CHECKLIST</span>
+      <strong data-stat="checklist">--</strong>
+      <p>Sincronizado entre todos os dispositivos na rede local.<br><a href="#checklist" style="color:var(--accent);text-decoration:underline">Ir para o checklist ↓</a></p>
+    </aside>
+  </section>
+
+  <section class="grade-2">
+    <!-- 1. MORSE / S.O.S -->
+    <div class="painel" id="morse" style="margin:0">
+      <div class="bloco-top"><h2 style="margin:0">⚡ Sinalizador S.O.S &amp; Morse</h2><span class="tag danger">ÁUDIO + FLASH</span></div>
+      <p class="lede" style="font-size:14px;margin-bottom:10px">Converte texto em Código Morse, toca bip de 700 Hz e pisca a tela em alto contraste para sinalização noturna.</p>
+      <input id="morse-txt" type="text" value="SOS" placeholder="Digite a mensagem (ex: SOS AJUDA AGUA)">
+      <div id="morse-out" class="mono" style="margin-top:10px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--accent);font-size:18px;letter-spacing:0.12em">... --- ...</div>
+      <div id="morse-lamp" class="morse-lamp">SINALIZADOR PRONTO</div>
+      <div class="filtros" style="margin:0">
+        <button type="button" id="btn-sos" class="perigo" style="margin:0">▶ S.O.S Contínuo</button>
+        <button type="button" id="btn-morse-play" style="margin:0">▶ Transmitir Texto</button>
+        <button type="button" id="btn-morse-stop" class="sec" style="margin:0">■ Parar</button>
+      </div>
+    </div>
+
+    <!-- 2. PURIFICACAO DE AGUA -->
+    <div class="painel" id="agua" style="margin:0">
+      <div class="bloco-top"><h2 style="margin:0">💧 Purificação de Água</h2><span class="tag info">HIPOCLORITO / FERVURA</span></div>
+      <p class="lede" style="font-size:14px;margin-bottom:10px">Use apenas água sanitária comum <strong>sem perfume, sem corante e sem detergente</strong>. Filtre antes em pano limpo se houver barro.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <label class="mono" style="font-size:11px;color:var(--muted)">VOLUME (LITROS)</label>
+          <input id="ag-litros" type="number" min="0.5" max="1000" step="0.5" value="2">
+        </div>
+        <div>
+          <label class="mono" style="font-size:11px;color:var(--muted)">CONCENTRAÇÃO NO RÓTULO</label>
+          <select id="ag-conc">
+            <option value="2.25" selected>2% a 2,5% (Padrão Brasil)</option>
+            <option value="5.5">5% a 6% (Concentrada / Import.)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <label class="mono" style="font-size:11px;color:var(--muted)">ASPECTO DA ÁGUA (APÓS COAR)</label>
+        <select id="ag-turb">
+          <option value="1" selected>Clara / transparente</option>
+          <option value="2">Turva / escura (dobrar dose)</option>
+        </select>
+      </div>
+      <div id="ag-res" class="nota ok" style="margin-bottom:0"></div>
+    </div>
+
+    <!-- 3. AUTONOMIA DE ENERGIA -->
+    <div class="painel" id="energia-calc" style="margin:0">
+      <div class="bloco-top"><h2 style="margin:0">🔋 Autonomia de Bateria / Solar</h2><span class="tag warn">ESTIMATIVA REAL</span></div>
+      <p class="lede" style="font-size:14px;margin-bottom:10px">Estima quantas horas sua bateria ou power bank mantém o Raspberry Pi ou equipamentos de emergência (considerando 85% de eficiência).</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <label class="mono" style="font-size:11px;color:var(--muted)">TIPO DE BATERIA</label>
+          <select id="en-tipo">
+            <option value="pb">Power Bank 3,7V (mAh)</option>
+            <option value="12v">Bateria 12V Chumbo/LiFePO4 (Ah)</option>
+          </select>
+        </div>
+        <div>
+          <label class="mono" style="font-size:11px;color:var(--muted)" id="en-cap-lbl">CAPACIDADE (mAh)</label>
+          <input id="en-cap" type="number" min="1" max="500000" value="20000">
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <label class="mono" style="font-size:11px;color:var(--muted)">PERFIL DE CONSUMO</label>
+        <select id="en-carga">
+          <option value="2.5">Pi 3 Modo Emergência (sem monitor/HD · ~2,5 W)</option>
+          <option value="4.2" selected>Pi 3 Normal + Wi-Fi AP (~4,2 W)</option>
+          <option value="7.0">Pi 3 + HD Externo USB + AP (~7,0 W)</option>
+          <option value="1.5">Rádio / Carregamento lento / LED (~1,5 W)</option>
+        </select>
+      </div>
+      <div id="en-res" class="nota" style="margin-bottom:0"></div>
+    </div>
+
+    <!-- 4. CONVERSOR RAPIDO -->
+    <div class="painel" id="conversor" style="margin:0">
+      <div class="bloco-top"><h2 style="margin:0">📐 Conversor de Campo</h2><span class="tag">UNIDADES</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+        <div>
+          <label class="mono" style="font-size:11px;color:var(--muted)">VALOR</label>
+          <input id="cv-val" type="number" step="any" value="10">
+        </div>
+        <div>
+          <label class="mono" style="font-size:11px;color:var(--muted)">CONVERSÃO</label>
+          <select id="cv-op">
+            <option value="km_mi">Quilômetros → Milhas</option>
+            <option value="mi_km">Milhas → Quilômetros</option>
+            <option value="c_f">Celsius (°C) → Fahrenheit (°F)</option>
+            <option value="f_c">Fahrenheit (°F) → Celsius (°C)</option>
+            <option value="l_gal">Litros → Galões (US)</option>
+            <option value="m_ft">Metros → Pés (ft)</option>
+            <option value="bar_psi">Bar → PSI</option>
+          </select>
+        </div>
+      </div>
+      <div id="cv-res" class="nota ok" style="margin-bottom:0;font-family:var(--mono);font-size:18px"></div>
+    </div>
+  </section>
+
+  <!-- 5. CHECKLIST SINCRONIZADO -->
+  <section class="painel" id="checklist" style="margin-top:16px">
+    <div class="bloco-top">
+      <div>
+        <h2 style="margin:0">✓ Checklist de Prontidão &amp; Estoque</h2>
+        <p class="lede" style="font-size:14px">Salvo no Raspberry Pi e compartilhado entre todos os celulares da casa.</p>
+      </div>
+      <span class="tag ok" id="chk-badge">--/--</span>
+    </div>
+    <div class="bar ok" style="margin:10px 0 14px;height:8px"><i id="chk-bar" style="width:0%"></i></div>
+    <div id="chk-lista">Carregando checklist...</div>
+    <form id="form-chk" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <input id="chk-novo" type="text" placeholder="Adicionar item ao estoque/checklist..." style="flex:2;min-width:200px" required>
+      <select id="chk-cat" style="flex:1;min-width:150px">
+        <option>Água &amp; Filtragem</option>
+        <option>Energia &amp; Comunicação</option>
+        <option>Saúde &amp; Primeiros Socorros</option>
+        <option>Alimentos &amp; Fogo</option>
+        <option>Abrigo &amp; Documentos</option>
+      </select>
+      <button type="submit" style="margin:0">+ Adicionar</button>
+    </form>
+  </section>
+
+  <!-- 6. REFERENCIA DE RADIO E ALFABETO FONETICO -->
+  <section class="grade-2" style="margin-top:16px">
+    <div class="painel" style="margin:0">
+      <h2 style="margin-top:0">📻 Frequências de Emergência (Referência)</h2>
+      <div class="tabela-wrap">
+        <table class="ref">
+          <thead><tr><th>Frequência</th><th>Serviço / Faixa</th><th>Uso</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">27,065 MHz</td><td>PX (Faixa do Cidadão)</td><td><strong>Canal 9 — Emergência</strong> (AM)</td></tr>
+            <tr><td class="mono">156,800 MHz</td><td>VHF Marítimo</td><td><strong>Canal 16 — Socorro</strong> e chamada</td></tr>
+            <tr><td class="mono">121,500 MHz</td><td>VHF Aviação</td><td>Emergência aeronáutica (AM)</td></tr>
+            <tr><td class="mono">146,520 MHz</td><td>Radioamador 2m</td><td>Chamada simplex VHF (FM)</td></tr>
+            <tr><td class="mono">433,500 MHz</td><td>Radioamador 70cm</td><td>Chamada simplex UHF (FM)</td></tr>
+            <tr><td class="mono">7,060 / 7,110 MHz</td><td>Radioamador 40m (HF)</td><td>Defesa Civil / Emergências BR (LSB)</td></tr>
+            <tr><td class="mono">462,5625 MHz</td><td>FRS / Talkabout</td><td>Canal 1 (rádios portáteis sem licença)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="painel" style="margin:0">
+      <h2 style="margin-top:0">🔤 Alfabeto Fonético (NATO / Rádio)</h2>
+      <div class="mono" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px;font-size:13px;color:var(--muted)">
+        <div><strong style="color:var(--accent)">A</strong> Alfa</div>
+        <div><strong style="color:var(--accent)">B</strong> Bravo</div>
+        <div><strong style="color:var(--accent)">C</strong> Charlie</div>
+        <div><strong style="color:var(--accent)">D</strong> Delta</div>
+        <div><strong style="color:var(--accent)">E</strong> Echo</div>
+        <div><strong style="color:var(--accent)">F</strong> Foxtrot</div>
+        <div><strong style="color:var(--accent)">G</strong> Golf</div>
+        <div><strong style="color:var(--accent)">H</strong> Hotel</div>
+        <div><strong style="color:var(--accent)">I</strong> India</div>
+        <div><strong style="color:var(--accent)">J</strong> Juliett</div>
+        <div><strong style="color:var(--accent)">K</strong> Kilo</div>
+        <div><strong style="color:var(--accent)">L</strong> Lima</div>
+        <div><strong style="color:var(--accent)">M</strong> Mike</div>
+        <div><strong style="color:var(--accent)">N</strong> November</div>
+        <div><strong style="color:var(--accent)">O</strong> Oscar</div>
+        <div><strong style="color:var(--accent)">P</strong> Papa</div>
+        <div><strong style="color:var(--accent)">Q</strong> Quebec</div>
+        <div><strong style="color:var(--accent)">R</strong> Romeo</div>
+        <div><strong style="color:var(--accent)">S</strong> Sierra</div>
+        <div><strong style="color:var(--accent)">T</strong> Tango</div>
+        <div><strong style="color:var(--accent)">U</strong> Uniform</div>
+        <div><strong style="color:var(--accent)">V</strong> Victor</div>
+        <div><strong style="color:var(--accent)">W</strong> Whiskey</div>
+        <div><strong style="color:var(--accent)">X</strong> X-ray</div>
+        <div><strong style="color:var(--accent)">Y</strong> Yankee</div>
+        <div><strong style="color:var(--accent)">Z</strong> Zulu</div>
+      </div>
+      <div class="nota" style="margin-bottom:0;margin-top:12px">
+        <strong>Regra dos 3 na sobrevivência:</strong> 3 min sem ar · 3h sem abrigo em frio extremo · 3 dias sem água · 3 semanas sem comida. <strong>Sinal de socorro universal:</strong> 3 apitos, 3 luzes ou 3 fogueiras.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Lemos OS Survival Edition · Operação 100% local sem dependência de internet</span>
+    <span class="mono" data-stat="uptime">Uptime --</span>
+  </footer>
+</main>
+<script src="/lemos-ui.js"></script>
+<script>
+// === 1. MORSE + AUDIO + FLASH ===
+const MORSE = {
+  A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",
+  K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",
+  U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
+  0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----."
+};
+const mTxt = document.getElementById("morse-txt");
+const mOut = document.getElementById("morse-out");
+const mLamp = document.getElementById("morse-lamp");
+let mTimer = [], mCtx = null, mLoop = false;
+
+function toMorse(s) {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase()
+    .split("").map((ch) => ch === " " ? "/" : (MORSE[ch] || "")).filter(Boolean).join(" ");
+}
+function updateMorse() { mOut.textContent = toMorse(mTxt.value) || "... --- ..."; }
+mTxt.addEventListener("input", updateMorse);
+updateMorse();
+
+function stopMorse() {
+  mLoop = false;
+  mTimer.forEach(clearTimeout);
+  mTimer = [];
+  mLamp.classList.remove("acesa");
+  mLamp.textContent = "SINALIZADOR PRONTO";
+}
+function beep(ms) {
+  try {
+    if (!mCtx) mCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (mCtx.state === "suspended") mCtx.resume();
+    const osc = mCtx.createOscillator(), gain = mCtx.createGain();
+    osc.type = "sine"; osc.frequency.value = 700;
+    gain.gain.value = 0.25;
+    osc.connect(gain); gain.connect(mCtx.destination);
+    osc.start(); osc.stop(mCtx.currentTime + ms / 1000);
+  } catch (_) {}
+}
+function playMorse(code, loop) {
+  stopMorse();
+  mLoop = loop;
+  const unit = 120;
+  let t = 0;
+  for (const ch of code) {
+    if (ch === "." || ch === "-") {
+      const dur = ch === "." ? unit : unit * 3;
+      mTimer.push(setTimeout(() => { mLamp.classList.add("acesa"); mLamp.textContent = ch === "." ? "●" : "━━━"; beep(dur); }, t));
+      mTimer.push(setTimeout(() => { mLamp.classList.remove("acesa"); mLamp.textContent = code; }, t + dur));
+      t += dur + unit;
+    } else if (ch === " ") {
+      t += unit * 2;
+    } else if (ch === "/") {
+      t += unit * 5;
+    }
+  }
+  mTimer.push(setTimeout(() => {
+    if (mLoop) playMorse(code, true);
+    else stopMorse();
+  }, t + unit * 6));
+}
+document.getElementById("btn-sos").addEventListener("click", () => { mTxt.value = "SOS"; updateMorse(); playMorse("... --- ...", true); });
+document.getElementById("btn-morse-play").addEventListener("click", () => playMorse(toMorse(mTxt.value) || "... --- ...", false));
+document.getElementById("btn-morse-stop").addEventListener("click", stopMorse);
+
+// === 2. CALCULADORA DE AGUA ===
+function calcAgua() {
+  const L = Math.max(0.5, parseFloat(document.getElementById("ag-litros").value) || 1);
+  const conc = parseFloat(document.getElementById("ag-conc").value);
+  const turb = parseFloat(document.getElementById("ag-turb").value);
+  // Base recomendada: 2 gotas/L a 5-6% (ou 4 gotas/L a 2-2.5%), dobra se turva
+  const gotasPorL = (conc < 4 ? 4 : 2) * turb;
+  const gotas = Math.round(L * gotasPorL);
+  const ml = (gotas * 0.05).toFixed(2);
+  document.getElementById("ag-res").innerHTML =
+    `<strong>Dose para ${L} L:</strong> <span class="mono" style="font-size:18px;color:var(--accent)">${gotas} gotas</span> (≈ ${ml} mL).<br>` +
+    `Misture bem e <strong>aguarde 30 minutos</strong> antes de beber (deve ficar leve cheiro de cloro).<br>` +
+    `<strong>Fervura (preferível):</strong> ferva vigorosamente por <strong>1 minuto</strong> (ou 3 min acima de 2.000 m).`;
+}
+["ag-litros","ag-conc","ag-turb"].forEach((id) => document.getElementById(id).addEventListener("input", calcAgua));
+calcAgua();
+
+// === 3. CALCULADORA DE BATERIA ===
+function calcEnergia() {
+  const tipo = document.getElementById("en-tipo").value;
+  const cap = Math.max(1, parseFloat(document.getElementById("en-cap").value) || 1);
+  const watts = parseFloat(document.getElementById("en-carga").value);
+  document.getElementById("en-cap-lbl").textContent = tipo === "pb" ? "CAPACIDADE (mAh)" : "CAPACIDADE (Ah)";
+  const wh = tipo === "pb" ? (cap / 1000) * 3.7 : cap * 12;
+  const util = wh * 0.85;
+  const horas = util / watts;
+  const dias = (horas / 24).toFixed(1);
+  document.getElementById("en-res").innerHTML =
+    `<strong>Autonomia estimada:</strong> <span class="mono" style="font-size:18px;color:var(--accent)">${horas.toFixed(1)} horas</span> (${dias} dias).<br>` +
+    `Energia útil (~85%): <strong>${util.toFixed(0)} Wh</strong> em carga de ${watts} W. Use <code>sudo lemos-emergencia</code> para quase dobrar a autonomia.`;
+}
+["en-tipo","en-cap","en-carga"].forEach((id) => document.getElementById(id).addEventListener("input", calcEnergia));
+document.getElementById("en-tipo").addEventListener("change", () => {
+  document.getElementById("en-cap").value = document.getElementById("en-tipo").value === "pb" ? "20000" : "60";
+  calcEnergia();
+});
+calcEnergia();
+
+// === 4. CONVERSOR ===
+function calcConv() {
+  const v = parseFloat(document.getElementById("cv-val").value) || 0;
+  const op = document.getElementById("cv-op").value;
+  const fn = {
+    km_mi: [v * 0.621371, "mi"],
+    mi_km: [v * 1.60934, "km"],
+    c_f: [v * 9 / 5 + 32, "°F"],
+    f_c: [(v - 32) * 5 / 9, "°C"],
+    l_gal: [v * 0.264172, "gal (US)"],
+    m_ft: [v * 3.28084, "ft"],
+    bar_psi: [v * 14.5038, "PSI"],
+  }[op];
+  document.getElementById("cv-res").textContent = `${v} = ${fn[0].toFixed(2)} ${fn[1]}`;
+}
+["cv-val","cv-op"].forEach((id) => document.getElementById(id).addEventListener("input", calcConv));
+calcConv();
+
+// === 5. CHECKLIST API ===
+const chkBox = document.getElementById("chk-lista");
+const chkBadge = document.getElementById("chk-badge");
+const chkBar = document.getElementById("chk-bar");
+function escH(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function renderChk(itens) {
+  const done = itens.filter((i) => i.ok).length;
+  const pct = itens.length ? Math.round((done / itens.length) * 100) : 0;
+  chkBadge.textContent = `${done}/${itens.length} (${pct}%)`;
+  chkBar.style.width = pct + "%";
+  chkBox.innerHTML = itens.map((it) => `
+    <div class="chk-item ${it.ok ? 'feito' : ''}">
+      <input type="checkbox" ${it.ok ? 'checked' : ''} data-id="${escH(it.id)}">
+      <span>${escH(it.texto)}</span>
+      <small class="chk-cat">${escH(it.cat)}</small>
+      <button type="button" class="sec chk-del" data-del="${escH(it.id)}" style="margin:0;padding:3px 8px;font-size:12px" title="Remover">×</button>
+    </div>`).join("");
+  chkBox.querySelectorAll('input[type="checkbox"]').forEach((el) => {
+    el.addEventListener("change", async () => {
+      const r = await fetch("/api/checklist/toggle", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ id: el.dataset.id }) });
+      if (r.ok) renderChk((await r.json()).itens);
+    });
+  });
+  chkBox.querySelectorAll(".chk-del").forEach((el) => {
+    el.addEventListener("click", async () => {
+      const r = await fetch("/api/checklist/delete", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ id: el.dataset.del }) });
+      if (r.ok) renderChk((await r.json()).itens);
+    });
+  });
+}
+async function loadChk() {
+  const r = await fetch("/api/checklist", { cache: "no-store" });
+  if (r.ok) renderChk((await r.json()).itens);
+}
+document.getElementById("form-chk").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const inp = document.getElementById("chk-novo");
+  const cat = document.getElementById("chk-cat").value;
+  if (!inp.value.trim()) return;
+  const r = await fetch("/api/checklist/add", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ texto: inp.value.trim(), cat }) });
+  if (r.ok) { inp.value = ""; renderChk((await r.json()).itens); }
+});
+loadChk();
+</script>
+</body>
+</html>

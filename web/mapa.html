@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa &amp; Rotas Offline — Lemos OS Survival</title>
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/mapa/maplibre-gl.css">
+<style>
+.map-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px}
+.map-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.map-tabs button{margin:0;padding:6px 11px;font-size:13px}
+.map-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.map-row input,.map-row select{width:auto;flex:1 1 170px;padding:7px 10px;font-size:13.5px}
+.map-row button{margin:0;padding:7px 12px;font-size:13px}
+.ac-wrap{position:relative;flex:1 1 200px}
+.ac-wrap input{width:100%}
+.ac-list{position:absolute;left:0;right:0;top:100%;z-index:50;background:var(--card);border:1px solid var(--line-strong);border-radius:10px;max-height:220px;overflow-y:auto;margin-top:4px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.ac-item{padding:7px 10px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.ac-item:hover{background:var(--accent-dim);color:var(--accent)}
+.route-box{margin-top:10px;padding:11px 13px;border-radius:10px;border:1px solid var(--accent);background:var(--accent-dim);display:none}
+.route-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}
+.route-kv{background:rgba(10,12,9,.65);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+.route-kv small{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase}
+.route-kv strong{font-family:var(--mono);font-size:14.5px;color:var(--text)}
+.saved-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.saved-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);font-size:12.5px}
+#mapa{height:min(70vh,660px);border:1px solid var(--line-strong);border-radius:var(--radius);overflow:hidden;position:relative}
+.map-hud{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;align-items:center;padding:8px 13px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-family:var(--mono);font-size:12px;color:var(--muted)}
+.map-hud strong{color:var(--accent)}
+.map-legenda{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;color:var(--muted)}
+.leg-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.ephem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.maplibregl-popup-content{background:#141812!important;color:#f3efe6!important;border:1px solid #3d4836!important;border-radius:10px!important;padding:10px 12px!important;font:13px/1.45 var(--sans)!important}
+.maplibregl-popup-tip{border-top-color:#141812!important}
+</style>
+
+</head>
+<body>
+<header class="topo">
+  <div class="topo-inner">
+    <a class="marca-wrap" href="/">
+      <div class="emblema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <div class="marca"><small>SURVIVAL EDITION // v3.0</small><strong>Lemos OS</strong></div>
+    </a>
+    <div class="topo-util">
+      <div class="pill-status"><span id="dot-rede" class="dot"></span><span id="lbl-rede">OFFLINE PRONTO</span></div>
+      <div class="pill-status" id="relogio-topo">--:--:--</div>
+      <button type="button" class="btn-noturno" id="btn-noturno">VISÃO NOTURNA</button>
+    </div>
+    <nav class="menu" aria-label="Navegação principal">
+      <a href="/">Início</a>
+      <a href="/emergencia.html">✚ Emergência</a>
+      <a class="ativo" href="/mapa.html">Mapa & Rotas</a>
+      <a href="/chat.html">Chat & Voz</a>
+      <a href="/ferramentas.html">Ferramentas</a>
+      <a href="/biblioteca.html">Biblioteca</a>
+      <a href="/wiki/">Wikipédia</a>
+      <a href="/cofre.html">Cofre & PDFs</a>
+      <a href="/familia.html">Família</a>
+      <a href="/midia.html">Mídia</a>
+      <a href="/radio-bh.html">Rádio</a>
+      <a href="/sistema.html">Sistema</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero" style="margin-bottom:10px">
+    <div class="hero-box" style="padding:14px 18px">
+      <div class="kicker">NAVEGAÇÃO TÁTICA &amp; ROTAS DE DESLOCAMENTO · 100% OFFLINE</div>
+      <h1 style="font-size:clamp(22px,3.2vw,34px);margin:5px 0">Mapa do Brasil &amp; Planejador de Rotas</h1>
+      <p class="lede" id="modo" style="font-size:14px">Carregando mapa offline (2,0 GB PMTiles) + malha rodoviária A* + 5.588 cidades...</p>
+    </div>
+    <aside class="lugar" style="padding:12px 16px">
+      <span>LUZ SOLAR HOJE (BASE)</span>
+      <strong class="mono" style="font-size:16px" id="sol-resumo">☀ --:-- → --:--</strong>
+      <p id="lua-resumo" style="font-size:12.5px">Lua: calculando...</p>
+    </aside>
+  </section>
+
+  <!-- PAINEL MULTIFUNCIONAL DO MAPA -->
+  <section class="map-panel">
+    <div class="map-tabs">
+      <button type="button" class="chip-btn ativo" data-mtab="rotas">🛣 Rotas de Deslocamento</button>
+      <button type="button" class="chip-btn" data-mtab="waypoints">📍 Pontos Táticos</button>
+      <button type="button" class="chip-btn" data-mtab="cidades">🔍 Cidades &amp; Coords</button>
+      <button type="button" class="chip-btn" data-mtab="efemerides">☀ Sol &amp; Lua</button>
+      <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="sec" id="btn-gps">🛰 GPS</button>
+        <button type="button" class="sec" id="btn-estilo">☀ Claro</button>
+        <button type="button" class="sec" id="btn-regua">📏 Régua</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: ROTAS DE DESLOCAMENTO -->
+    <div class="mtab-pane" id="mtab-rotas">
+      <div class="map-row">
+        <div class="ac-wrap">
+          <input id="rt-orig" type="text" value="Base Local" placeholder="Origem (cidade ou clique no mapa)">
+          <div class="ac-list" id="ac-orig"></div>
+        </div>
+        <button type="button" class="sec" id="btn-pick-orig" title="Clique no mapa para definir Origem">📍</button>
+        <div class="ac-wrap">
+          <input id="rt-dest" type="text" placeholder="Destino (ex: Goiânia, Belo Horizonte, São Paulo...)">
+          <div class="ac-list" id="ac-dest"></div>
+        </div>
+        <button type="button" class="sec" id="btn-pick-dest" title="Clique no mapa para definir Destino">🎯</button>
+        <select id="rt-modo" style="flex:0 1 205px">
+          <option value="rapida">🚗 Mais Rápida (BR / MG)</option>
+          <option value="secundaria">🔀 Evitar Grandes BRs (Desvio)</option>
+          <option value="curta">📐 Mais Curta</option>
+          <option value="manual">✏ Desenhar Trilha / Desvio Manual</option>
+        </select>
+        <button type="button" id="btn-calc-rota">Traçar Rota</button>
+        <button type="button" class="sec" id="btn-limpar-rota">Limpar</button>
+      </div>
+      <div style="margin-top:7px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12.5px;color:var(--muted)">
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+          <input type="checkbox" id="rt-evitar-perigo" checked style="width:auto;accent-color:var(--accent)">
+          Desviar automaticamente de pontos marcados como <strong>Perigo / Bloqueio</strong>
+        </label>
+        <span id="rt-pick-hint" style="color:var(--accent)"></span>
+      </div>
+
+      <div class="route-box" id="route-summary">
+        <div class="route-grid" id="route-metrics"></div>
+        <div id="route-vias" style="font-size:12.5px;color:var(--text);margin-bottom:8px"></div>
+        <div class="map-row">
+          <input id="rt-save-nome" type="text" placeholder="Nome para salvar rota (ex: Rota de Fuga Principal)" style="max-width:300px">
+          <button type="button" id="btn-save-rota">💾 Salvar no Raspberry</button>
+          <button type="button" class="sec" id="btn-gpx">⬇ Exportar .GPX</button>
+        </div>
+      </div>
+
+      <div id="saved-routes-wrap" style="margin-top:8px">
+        <small class="mono" style="color:var(--muted)">ROTAS SALVAS NO RASPBERRY:</small>
+        <div class="saved-list" id="saved-routes-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PONTOS TATICOS (WAYPOINTS) -->
+    <div class="mtab-pane" id="mtab-waypoints" style="display:none">
+      <div class="map-row">
+        <button type="button" id="btn-wp-pick">📍 Clicar no Mapa para Marcar</button>
+        <input id="wp-nome" type="text" placeholder="Nome (ex: Ponto de Encontro B, Bloqueio BR-381)">
+        <select id="wp-cat" style="flex:0 1 175px">
+          <option value="encontro">🤝 Ponto de Encontro</option>
+          <option value="saude">✚ Hospital / Saúde</option>
+          <option value="agua">💧 Água / Nascente</option>
+          <option value="abrigo">⛺ Abrigo / Ponto Alto</option>
+          <option value="rota">🛣 Corredor / Saída</option>
+          <option value="suprimentos">⛽ Suprimentos / Combustível</option>
+          <option value="perigo">⛔ Perigo / Bloqueio (Evitar)</option>
+          <option value="base">🏠 Base</option>
+        </select>
+        <input id="wp-coords" type="text" placeholder="Lat, Lon" style="max-width:170px">
+        <input id="wp-nota" type="text" placeholder="Observação rápida">
+        <button type="button" id="btn-wp-save">Salvar Ponto</button>
+      </div>
+      <div class="saved-list" id="wp-list"></div>
+    </div>
+
+    <!-- TAB 3: BUSCA DE CIDADES & COORDENADAS -->
+    <div class="mtab-pane" id="mtab-cidades" style="display:none">
+      <div class="map-row">
+        <div class="ac-wrap" style="flex:2 1 260px">
+          <input id="city-search" type="search" placeholder="Buscar qualquer das 5.588 cidades do Brasil ou cidades de todo o país...">
+          <div class="ac-list" id="ac-city"></div>
+        </div>
+        <form id="form-coord" style="display:flex;gap:6px;flex:1 1 220px">
+          <input id="inp-coord" type="text" placeholder="Ir p/ Lat, Lon (ex: -19.92, -43.94)">
+          <button type="submit">Ir</button>
+        </form>
+        <button type="button" class="sec" data-fly="-47.8828,-15.7939,12">Base</button>
+        <button type="button" class="sec" data-fly="-46.6333,-23.5505,11">SP</button>
+        <button type="button" class="sec" data-fly="-43.9345,-19.9167,11">BH</button>
+        <button type="button" class="sec" data-fly="-43.1729,-22.9068,11">RJ</button>
+        <button type="button" class="sec" data-fly="-51.925,-14.235,3.8">Brasil</button>
+      </div>
+    </div>
+
+    <!-- TAB 4: EFEMERIDES SOLARES & LUNARES -->
+    <div class="mtab-pane" id="mtab-efemerides" style="display:none">
+      <div class="map-row" style="margin-bottom:10px">
+        <label class="mono" style="font-size:12px;color:var(--muted)">DATA PARA CÁLCULO OFFLINE:</label>
+        <input id="eph-date" type="date" style="max-width:175px">
+        <span style="font-size:12.5px;color:var(--muted)">Calculado para o centro atual do mapa (útil para deslocamento diurno e recarga solar).</span>
+      </div>
+      <div class="ephem-grid" id="eph-grid"></div>
+    </div>
+  </section>
+
+  <div id="mapa"></div>
+
+  <div class="map-hud">
+    <span>CURSOR: <strong id="hud-pos">-15.7939, -47.8828</strong> · ZOOM: <strong id="hud-zoom">12.0</strong></span>
+    <span id="hud-regua">Offline Brasil completo · Clique em pontos ou use "Rotas de Deslocamento" acima.</span>
+  </div>
+
+  <div class="map-legenda">
+    <span><i class="leg-dot" style="background:#f0a830"></i>Rodovias BR/MG</span>
+    <span><i class="leg-dot" style="background:#38bdf8"></i>Rota Calculada</span>
+    <span><i class="leg-dot" style="background:#3876b8"></i>Rios / Represas</span>
+    <span><i class="leg-dot" style="background:#ff5a52"></i>Saúde / Perigo</span>
+    <span><i class="leg-dot" style="background:#60a5fa"></i>Polícia / Bombeiros</span>
+    <span><i class="leg-dot" style="background:#4ade80"></i>Água / Combustível / Mercados</span>
+  </div>
+
+  <footer>
+    <span>Lemos OS Survival Edition v3.0 · PMTiles Brasil + Roteamento A* OSM + 5.588 Cidades (100% Offline)</span>
+    <span class="mono" data-stat="uptime">Uptime --</span>
+  </footer>
+</main>
+<script src="/lemos-ui.js"></script>
+<script src="/mapa/maplibre-gl.js"></script>
+<script src="/mapa/pmtiles.js"></script>
+<script>
+let BASE = [-47.8828, -15.7939];
+let temaClaro = localStorage.getItem("lemos_mapa_claro") === "1";
+let mapa = null;
+let cidades = [];
+let waypoints = [];
+let wpMarkers = [];
+let savedRoutes = [];
+
+let origCoord = [-15.7939, -47.8828]; // [lat, lon]
+let destCoord = null;
+let origMarker = null, destMarker = null, buscaMarker = null;
+let pickMode = null; // null | "orig" | "dest" | "wp" | "regua" | "manual"
+let reguaPts = [];
+let manualPts = [];
+let currentRoute = null;
+
+const CAT_COLORS = {
+  base: "#f0a830", encontro: "#a78bfa", saude: "#ff5a52", agua: "#38bdf8",
+  abrigo: "#4ade80", rota: "#f59e0b", perigo: "#ef4444", suprimentos: "#22c55e"
+};
+const CAT_LABELS = {
+  base: "Base", encontro: "Encontro", saude: "Saúde", agua: "Água",
+  abrigo: "Abrigo", rota: "Corredor", perigo: "PERIGO/BLOQUEIO", suprimentos: "Suprimentos"
+};
+
+function norm(s) {
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function haversineKm(a, b) {
+  const R = 6371, toR = (d) => d * Math.PI / 180;
+  const dLat = toR(b[1] - a[1]), dLon = toR(b[0] - a[0]);
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a[1])) * Math.cos(toR(b[1])) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+}
+function azimute(a, b) {
+  const toR = (d) => d * Math.PI / 180;
+  const y = Math.sin(toR(b[0] - a[0])) * Math.cos(toR(b[1]));
+  const x = Math.cos(toR(a[1])) * Math.sin(toR(b[1])) - Math.sin(toR(a[1])) * Math.cos(toR(b[1])) * Math.cos(toR(b[0] - a[0]));
+  const deg = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  const dirs = ["N","NE","L","SE","S","SO","O","NO"];
+  return { deg: Math.round(deg), dir: dirs[Math.round(deg / 45) % 8] };
+}
+function fmtHours(h) {
+  const totalMin = Math.round(h * 60);
+  const hh = Math.floor(totalMin / 60), mm = totalMin % 60;
+  return hh > 0 ? `${hh}h ${String(mm).padStart(2, "0")}m` : `${mm} min`;
+}
+
+// === EFEMERIDES SOLARES & LUNARES (100% MATEMATICO OFFLINE) ===
+function calcSunMoon(dateObj, lat, lon) {
+  const tzOffset = -dateObj.getTimezoneOffset() / 60;
+  const startOfYear = new Date(dateObj.getFullYear(), 0, 0);
+  const doy = Math.floor((dateObj - startOfYear) / 86400000);
+  const rad = Math.PI / 180;
+  const gamma = (2 * Math.PI / 365) * (doy - 1);
+  const eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+  const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma);
+  const cosHa = (Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl))) - Math.tan(lat * rad) * Math.tan(decl);
+  const ha = Math.acos(Math.max(-1, Math.min(1, cosHa))) / rad;
+  const snoon = 720 - 4 * lon - eqtime + tzOffset * 60;
+  const srise = snoon - ha * 4;
+  const sset = snoon + ha * 4;
+  const fmtM = (m) => {
+    const mm = ((Math.round(m) % 1440) + 1440) % 1440;
+    return String(Math.floor(mm / 60)).padStart(2, "0") + ":" + String(mm % 60).padStart(2, "0");
+  };
+  const luzH = ((sset - srise) / 60).toFixed(1);
+
+  // Fase lunar (ciclo sinodico 29.53058867 dias a partir de 2000-01-06 18:14 UTC)
+  const refNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+  const synodic = 29.53058867;
+  const age = (((dateObj.getTime() - refNewMoon) / 86400000) % synodic + synodic) % synodic;
+  const illum = Math.round((1 - Math.cos((age / synodic) * 2 * Math.PI)) * 50);
+  let fase = "Lua Nova 🌑";
+  if (age >= 1.8 && age < 5.5) fase = "Crescente Inicial 🌒";
+  else if (age >= 5.5 && age < 9.2) fase = "Quarto Crescente 🌓";
+  else if (age >= 9.2 && age < 13.0) fase = "Crescente Gibosa 🌔";
+  else if (age >= 13.0 && age < 16.6) fase = "Lua Cheia 🌕";
+  else if (age >= 16.6 && age < 20.3) fase = "Minguante Gibosa 🌖";
+  else if (age >= 20.3 && age < 24.0) fase = "Quarto Minguante 🌗";
+  else if (age >= 24.0 && age < 27.7) fase = "Minguante Final 🌘";
+  return { rise: fmtM(srise), noon: fmtM(snoon), set: fmtM(sset), luzH, fase, illum };
+}
+
+function updateEphemeris() {
+  const inp = document.getElementById("eph-date");
+  const d = inp.value ? new Date(inp.value + "T12:00:00") : new Date();
+  const c = mapa ? mapa.getCenter() : { lat: BASE[1], lng: BASE[0] };
+  const e = calcSunMoon(d, c.lat, c.lng);
+  document.getElementById("sol-resumo").textContent = `☀ ${e.rise} → ${e.set} (${e.luzH}h luz)`;
+  document.getElementById("lua-resumo").textContent = `${e.fase} · ${e.illum}% iluminada`;
+  document.getElementById("eph-grid").innerHTML = `
+    <div class="route-kv"><small>Nascer do Sol</small><strong>${e.rise}</strong></div>
+    <div class="route-kv"><small>Meio-dia Solar (Pico)</small><strong>${e.noon}</strong></div>
+    <div class="route-kv"><small>Pôr do Sol</small><strong>${e.set}</strong></div>
+    <div class="route-kv"><small>Duração do Dia</small><strong>${e.luzH} horas</strong></div>
+    <div class="route-kv"><small>Fase da Lua</small><strong>${e.fase}</strong></div>
+    <div class="route-kv"><small>Luz Lunar Noturna</small><strong>${e.illum}%</strong></div>`;
+}
+
+// === ESTILO SHORTBREAD VECTOR MAP ===
+function buildStyle(claro) {
+  const c = claro ? {
+    bg:"#ede9df", ocean:"#a8cde8", water:"#9cc4e4", waterLine:"#7bb0dc",
+    forest:"#cfe2bf", park:"#d9e8c8", urban:"#e3dfd4", ind:"#dcd7cc",
+    building:"#d2ccc0", buildingLine:"#bdb6a8",
+    boundary2:"#8f5b00", boundary4:"#a57a2e", boundary8:"#b8aa90", rail:"#7c7870",
+    roadMinor:"#ffffff", roadMed:"#ffe8a3", roadMajor:"#f59e0b", roadMajorCasing:"#9a5d00",
+    text:"#1c1f1a", textMuted:"#555c50", halo:"#f5f2ea", waterText:"#235a8c"
+  } : {
+    bg:"#121510", ocean:"#0d1f33", water:"#132c47", waterLine:"#234f7d",
+    forest:"#182417", park:"#1c2b1a", urban:"#181c16", ind:"#1b1d1a",
+    building:"#222820", buildingLine:"#2f382b",
+    boundary2:"#f0a830", boundary4:"#9c7432", boundary8:"#3e4838", rail:"#596354",
+    roadMinor:"#2c3329", roadMed:"#6e6248", roadMajor:"#f0a830", roadMajorCasing:"#3d2806",
+    text:"#f3efe6", textMuted:"#aeb5a6", halo:"#0c0e0b", waterText:"#7fb4e6"
+  };
+  return {
+    version: 8,
+    glyphs: "/mapa/fontes/{fontstack}/{range}.pbf",
+    sources: { brasil: { type: "vector", url: "pmtiles://" + location.origin + "/mapa/brasil.pmtiles" } },
+    layers: [
+      { id:"fundo", type:"background", paint:{"background-color":c.bg} },
+      { id:"oceano", type:"fill", source:"brasil", "source-layer":"ocean", paint:{"fill-color":c.ocean} },
+      { id:"terra-urbana", type:"fill", source:"brasil", "source-layer":"land", filter:["in",["get","kind"],["literal",["residential","commercial","retail","industrial","railway"]]], paint:{"fill-color":["match",["get","kind"],"industrial",c.ind,c.urban]} },
+      { id:"terra-verde", type:"fill", source:"brasil", "source-layer":"land", filter:["in",["get","kind"],["literal",["forest","wood","park","grass","meadow","recreation_ground","village_green","orchard","vineyard","farmland","scrub","wetland","nature_reserve"]]], paint:{"fill-color":["match",["get","kind"],["forest","wood","nature_reserve"],c.forest,c.park]} },
+      { id:"agua-poligonos", type:"fill", source:"brasil", "source-layer":"water_polygons", paint:{"fill-color":c.water} },
+      { id:"rios", type:"line", source:"brasil", "source-layer":"water_lines", layout:{"line-cap":"round","line-join":"round"}, paint:{"line-color":c.waterLine,"line-width":["interpolate",["linear"],["zoom"],5,0.7,10,1.5,14,3.2]} },
+      { id:"barragens", type:"line", source:"brasil", "source-layer":"dam_lines", paint:{"line-color":c.boundary4,"line-width":2.5} },
+      { id:"predios", type:"fill", source:"brasil", "source-layer":"buildings", minzoom:13, paint:{"fill-color":c.building,"fill-outline-color":c.buildingLine,"fill-opacity":0.85} },
+      { id:"divisa-municipio", type:"line", source:"brasil", "source-layer":"boundaries", filter:[">=",["get","admin_level"],6], paint:{"line-color":c.boundary8,"line-width":0.9,"line-dasharray":[3,2]} },
+      { id:"divisa-estado", type:"line", source:"brasil", "source-layer":"boundaries", filter:["==",["get","admin_level"],4], paint:{"line-color":c.boundary4,"line-width":["interpolate",["linear"],["zoom"],3,1,8,1.8],"line-dasharray":[5,2]} },
+      { id:"divisa-pais", type:"line", source:"brasil", "source-layer":"boundaries", filter:["==",["get","admin_level"],2], paint:{"line-color":c.boundary2,"line-width":["interpolate",["linear"],["zoom"],3,1.5,8,2.8]} },
+      { id:"ferrovias", type:"line", source:"brasil", "source-layer":"streets", filter:["in",["get","kind"],["literal",["rail","light_rail","subway","tram","narrow_gauge"]]], paint:{"line-color":c.rail,"line-width":1.4,"line-dasharray":[4,3]} },
+      { id:"ruas-locais", type:"line", source:"brasil", "source-layer":"streets", minzoom:11, filter:["in",["get","kind"],["literal",["residential","unclassified","living_street","service","track","path","footway","cycleway","pedestrian"]]], layout:{"line-cap":"round","line-join":"round"}, paint:{"line-color":c.roadMinor,"line-width":["interpolate",["linear"],["zoom"],11,0.6,13,1.6,15,4.2]} },
+      { id:"ruas-secundarias", type:"line", source:"brasil", "source-layer":"streets", minzoom:9, filter:["in",["get","kind"],["literal",["tertiary","secondary"]]], layout:{"line-cap":"round","line-join":"round"}, paint:{"line-color":c.roadMed,"line-width":["interpolate",["linear"],["zoom"],9,0.9,12,2.2,15,5.5]} },
+      { id:"rodovias-casing", type:"line", source:"brasil", "source-layer":"streets", filter:["in",["get","kind"],["literal",["motorway","trunk","primary"]]], layout:{"line-cap":"round","line-join":"round"}, paint:{"line-color":c.roadMajorCasing,"line-width":["interpolate",["linear"],["zoom"],5,1.8,10,4.2,14,9.0]} },
+      { id:"rodovias", type:"line", source:"brasil", "source-layer":"streets", filter:["in",["get","kind"],["literal",["motorway","trunk","primary"]]], layout:{"line-cap":"round","line-join":"round"}, paint:{"line-color":["match",["get","kind"],"primary",c.roadMed,c.roadMajor],"line-width":["interpolate",["linear"],["zoom"],5,1.0,10,2.6,14,6.2]} },
+      { id:"balsas", type:"line", source:"brasil", "source-layer":"ferries", paint:{"line-color":c.waterText,"line-width":1.3,"line-dasharray":[4,4]} },
+      { id:"rotulos-rios", type:"symbol", source:"brasil", "source-layer":"water_lines_labels", minzoom:10, layout:{"symbol-placement":"line","text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":11}, paint:{"text-color":c.waterText,"text-halo-color":c.halo,"text-halo-width":1.2} },
+      { id:"rotulos-aguas", type:"symbol", source:"brasil", "source-layer":"water_polygons_labels", minzoom:10, layout:{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":11.5}, paint:{"text-color":c.waterText,"text-halo-color":c.halo,"text-halo-width":1.2} },
+      { id:"rotulos-ruas", type:"symbol", source:"brasil", "source-layer":"street_labels", minzoom:11, layout:{"symbol-placement":"line","text-field":["coalesce",["get","name"],["get","ref"]],"text-font":["Noto Sans Regular"],"text-size":["interpolate",["linear"],["zoom"],11,10,14,12.5]}, paint:{"text-color":c.textMuted,"text-halo-color":c.halo,"text-halo-width":1.5} },
+      { id:"escudos-rodovias", type:"symbol", source:"brasil", "source-layer":"street_labels_points", minzoom:8, filter:["has","ref"], layout:{"text-field":["get","ref"],"text-font":["Noto Sans Medium"],"text-size":11}, paint:{"text-color":c.roadMajor,"text-halo-color":c.halo,"text-halo-width":2.2} },
+      { id:"pois-saude", type:"circle", source:"brasil", "source-layer":"pois", minzoom:12.5, filter:["in",["get","amenity"],["literal",["hospital","clinic","doctors","pharmacy"]]], paint:{"circle-radius":5.5,"circle-color":"#ff5a52","circle-stroke-color":c.halo,"circle-stroke-width":1.5} },
+      { id:"pois-seguranca", type:"circle", source:"brasil", "source-layer":"pois", minzoom:12.5, filter:["in",["get","amenity"],["literal",["police","fire_station"]]], paint:{"circle-radius":5,"circle-color":"#60a5fa","circle-stroke-color":c.halo,"circle-stroke-width":1.5} },
+      { id:"pois-suprimentos", type:"circle", source:"brasil", "source-layer":"pois", minzoom:13, filter:["any",["in",["get","amenity"],["literal",["fuel","drinking_water","water_point","marketplace"]]],["in",["get","shop"],["literal",["supermarket","bakery","hardware"]]]], paint:{"circle-radius":4.5,"circle-color":"#4ade80","circle-stroke-color":c.halo,"circle-stroke-width":1.2} },
+      { id:"transporte-pontos", type:"circle", source:"brasil", "source-layer":"public_transport", minzoom:11, filter:["in",["get","kind"],["literal",["aerodrome","heliport","station","bus_station"]]], paint:{"circle-radius":5,"circle-color":"#22d3ee","circle-stroke-color":c.halo,"circle-stroke-width":1.4} },
+      { id:"pois-rotulos", type:"symbol", source:"brasil", "source-layer":"pois", minzoom:13.2, filter:["any",["in",["get","amenity"],["literal",["hospital","clinic","pharmacy","police","fire_station","fuel","drinking_water"]]],["==",["get","shop"],"supermarket"]], layout:{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":11,"text-offset":[0,1.1],"text-anchor":"top"}, paint:{"text-color":c.text,"text-halo-color":c.halo,"text-halo-width":1.5} },
+      { id:"transporte-rotulos", type:"symbol", source:"brasil", "source-layer":"public_transport", minzoom:11, filter:["in",["get","kind"],["literal",["aerodrome","station","bus_station"]]], layout:{"text-field":["coalesce",["get","name"],["get","iata"]],"text-font":["Noto Sans Medium"],"text-size":11.5,"text-offset":[0,1.1],"text-anchor":"top"}, paint:{"text-color":"#22d3ee","text-halo-color":c.halo,"text-halo-width":1.5} },
+      { id:"rotulos-estados", type:"symbol", source:"brasil", "source-layer":"boundary_labels", minzoom:3, maxzoom:8, filter:["in",["get","admin_level"],["literal",[2,4]]], layout:{"text-field":["get","name"],"text-font":["Noto Sans Medium"],"text-size":["match",["get","admin_level"],2,16,11.5],"text-transform":"uppercase","text-letter-spacing":0.12}, paint:{"text-color":c.boundary4,"text-halo-color":c.halo,"text-halo-width":1.5} },
+      { id:"lugares", type:"symbol", source:"brasil", "source-layer":"place_labels", layout:{"text-field":["get","name"],"text-font":["match",["get","kind"],["capital","state_capital","city"],["literal",["Noto Sans Medium"]],["literal",["Noto Sans Regular"]]],"text-size":["match",["get","kind"],["capital","state_capital"],16,"city",14.5,"town",13,"village",11.5,"suburb",11.5,10.5]}, paint:{"text-color":c.text,"text-halo-color":c.halo,"text-halo-width":1.8} }
+    ]
+  };
+}
+
+// === OVERLAYS NO MAPA (ROTA + REGUA) ===
+function ensureOverlays() {
+  if (!mapa) return;
+  if (!mapa.getSource("rota-src")) {
+    mapa.addSource("rota-src", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    mapa.addLayer({ id: "rota-casing", type: "line", source: "rota-src", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#062133", "line-width": 8 } });
+    mapa.addLayer({ id: "rota-linha", type: "line", source: "rota-src", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#38bdf8", "line-width": 4.5 } });
+    mapa.addLayer({ id: "rota-pts", type: "circle", source: "rota-src", filter: ["==", "$type", "Point"], paint: { "circle-radius": 5.5, "circle-color": "#38bdf8", "circle-stroke-color": "#0a0c09", "circle-stroke-width": 2 } });
+  }
+  if (!mapa.getSource("regua-src")) {
+    mapa.addSource("regua-src", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    mapa.addLayer({ id: "regua-linha", type: "line", source: "regua-src", paint: { "line-color": "#f0a830", "line-width": 3, "line-dasharray": [2, 2] } });
+    mapa.addLayer({ id: "regua-pts", type: "circle", source: "regua-src", paint: { "circle-radius": 6, "circle-color": "#f0a830", "circle-stroke-color": "#0a0c09", "circle-stroke-width": 2 } });
+  }
+}
+
+function drawRouteOnMap(coords, fitBounds = true) {
+  ensureOverlays();
+  const feats = [{ type: "Feature", geometry: { type: "LineString", coordinates: coords } }];
+  if (coords.length <= 20) {
+    coords.forEach((c) => feats.push({ type: "Feature", geometry: { type: "Point", coordinates: c } }));
+  }
+  mapa.getSource("rota-src").setData({ type: "FeatureCollection", features: feats });
+  if (origMarker) origMarker.remove();
+  if (destMarker) destMarker.remove();
+  origMarker = new maplibregl.Marker({ color: "#4ade80" }).setLngLat(coords[0]).addTo(mapa);
+  destMarker = new maplibregl.Marker({ color: "#ff5a52" }).setLngLat(coords[coords.length - 1]).addTo(mapa);
+  if (fitBounds && coords.length >= 2) {
+    let minX = 180, minY = 90, maxX = -180, maxY = -90;
+    for (const [x, y] of coords) {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+    mapa.fitBounds([[minX, minY], [maxX, maxY]], { padding: 55, maxZoom: 14, duration: 700 });
+  }
+}
+
+function showRouteSummary(r) {
+  currentRoute = r;
+  const box = document.getElementById("route-summary");
+  box.style.display = "block";
+  const badge = r.tipo === "rodovias_osm" ? `Malha OSM (${r.calc_ms || 0} ms)` : (r.tipo === "manual" ? "Trilha Manual" : "Linha Direta");
+  document.getElementById("route-metrics").innerHTML = `
+    <div class="route-kv"><small>Distância (${badge})</small><strong>${r.dist_km} km</strong></div>
+    <div class="route-kv"><small>🚗 Carro (~58 km/h)</small><strong>${fmtHours(r.tempo_carro_h)}</strong></div>
+    <div class="route-kv"><small>🚲 Bike (~14 km/h)</small><strong>${fmtHours(r.tempo_bike_h)}</strong></div>
+    <div class="route-kv"><small>🚶 A pé (~4,2 km/h)</small><strong>${fmtHours(r.tempo_pe_h)}</strong></div>
+    <div class="route-kv"><small>⛽ Combustível / 💧 Água</small><strong>${r.combustivel_l}L · ${r.agua_pe_l}L</strong></div>
+    <div class="route-kv"><small>🧭 Azimute Geral</small><strong>${r.azimute_deg}° (${r.azimute_dir})</strong></div>`;
+  const viasEl = document.getElementById("route-vias");
+  let extra = "";
+  if (r.aviso) extra += `<span style="color:var(--warn)">⚠ ${esc(r.aviso)}</span> `;
+  if (r.vias && r.vias.length) extra += `<strong>Vias do trajeto:</strong> ${r.vias.map(esc).join(" → ")}`;
+  if (r.bloqueios_evitados) extra += ` · <span style="color:var(--ok)">${r.bloqueios_evitados} bloqueio(s) evitado(s)</span>`;
+  viasEl.innerHTML = extra;
+}
+
+async function calcularRota() {
+  const modo = document.getElementById("rt-modo").value;
+  if (modo === "manual") {
+    pickMode = "manual";
+    manualPts = [];
+    document.getElementById("rt-pick-hint").textContent = "MODO MANUAL ATIVO: clique em sequência no mapa para desenhar sua rota de desvio/fuga.";
+    return;
+  }
+  if (!origCoord || !destCoord) {
+    document.getElementById("rt-pick-hint").textContent = "Defina Origem e Destino (busque uma cidade ou clique no mapa).";
+    return;
+  }
+  document.getElementById("rt-pick-hint").textContent = "Calculando rota offline no Raspberry...";
+  const r = await fetch("/api/route/calc", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: origCoord,
+      to: destCoord,
+      mode: modo,
+      evitar_perigos: document.getElementById("rt-evitar-perigo").checked,
+    }),
+  });
+  if (!r.ok) { document.getElementById("rt-pick-hint").textContent = "Erro ao calcular rota."; return; }
+  const data = await r.json();
+  document.getElementById("rt-pick-hint").textContent = "";
+  drawRouteOnMap(data.coords, true);
+  showRouteSummary(data);
+  const dn = document.getElementById("rt-dest").value.trim();
+  if (dn && !document.getElementById("rt-save-nome").value) {
+    document.getElementById("rt-save-nome").value = `${document.getElementById("rt-orig").value.trim() || "Base"} → ${dn}`;
+  }
+}
+
+function limparRota() {
+  currentRoute = null; manualPts = []; pickMode = null;
+  document.getElementById("route-summary").style.display = "none";
+  document.getElementById("rt-pick-hint").textContent = "";
+  if (mapa && mapa.getSource("rota-src")) mapa.getSource("rota-src").setData({ type: "FeatureCollection", features: [] });
+  if (origMarker) { origMarker.remove(); origMarker = null; }
+  if (destMarker) { destMarker.remove(); destMarker = null; }
+}
+
+function exportGPX(nome, coords) {
+  const trkpts = coords.map(([lon, lat]) => `      <trkpt lat="${lat}" lon="${lon}"></trkpt>`).join("\n");
+  const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Lemos OS Survival v3.0" xmlns="http://www.topografix.com/GPX/1/1">\n  <trk>\n    <name>${nome.replace(/[<>&]/g, "")}</name>\n    <trkseg>\n${trkpts}\n    </trkseg>\n  </trk>\n</gpx>\n`;
+  const blob = new Blob([gpx], { type: "application/gpx+xml" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (nome || "rota-lemos").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".gpx";
+  a.click();
+}
+
+// === AUTOCOMPLETE OFFLINE (5.588 CIDADES + WAYPOINTS) ===
+function attachAutocomplete(inputId, listId, onPick) {
+  const inp = document.getElementById(inputId);
+  const box = document.getElementById(listId);
+  inp.addEventListener("input", () => {
+    const q = norm(inp.value).trim();
+    if (q.length < 2) { box.style.display = "none"; return; }
+    const hits = [];
+    for (const w of waypoints) {
+      if (norm(w.nome).includes(q)) hits.push({ label: w.nome, sub: CAT_LABELS[w.cat] || w.cat, lat: w.lat, lon: w.lon });
+    }
+    for (const [n, uf, lat, lon] of cidades) {
+      if (norm(n).includes(q)) {
+        hits.push({ label: `${n}${uf ? " - " + uf : ""}`, sub: "Cidade", lat, lon });
+        if (hits.length >= 14) break;
+      }
+    }
+    if (!hits.length) { box.style.display = "none"; return; }
+    box.innerHTML = hits.map((h, i) => `<div class="ac-item" data-i="${i}"><span>${esc(h.label)}</span><small style="color:var(--muted)">${esc(h.sub)}</small></div>`).join("");
+    box.style.display = "block";
+    box.querySelectorAll(".ac-item").forEach((el) => {
+      el.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        const item = hits[Number(el.dataset.i)];
+        inp.value = item.label;
+        box.style.display = "none";
+        onPick(item);
+      });
+    });
+  });
+  inp.addEventListener("blur", () => setTimeout(() => (box.style.display = "none"), 180));
+}
+
+// === WAYPOINTS & ROTAS SALVAS ===
+function renderWaypoints() {
+  wpMarkers.forEach((m) => m.remove());
+  wpMarkers = [];
+  if (mapa) {
+    waypoints.forEach((w) => {
+      const col = CAT_COLORS[w.cat] || "#f0a830";
+      const pop = new maplibregl.Popup().setHTML(
+        `<strong>${esc(w.nome)}</strong><br><span style="color:${col}">${esc(CAT_LABELS[w.cat] || w.cat)}</span>` +
+        (w.nota ? `<br><small>${esc(w.nota)}</small>` : "") +
+        `<br><small class="mono">${w.lat}, ${w.lon}</small>` +
+        `<br><button type="button" onclick="window.routeToWp(${w.lat},${w.lon},'${esc(w.nome).replace(/'/g,"")}')" style="margin-top:6px;padding:4px 8px;font-size:12px">🛣 Traçar rota até aqui</button>`
+      );
+      wpMarkers.push(new maplibregl.Marker({ color: col }).setLngLat([w.lon, w.lat]).setPopup(pop).addTo(mapa));
+    });
+  }
+  const box = document.getElementById("wp-list");
+  box.innerHTML = waypoints.map((w) => `
+    <span class="saved-pill">
+      <i class="leg-dot" style="background:${CAT_COLORS[w.cat] || '#f0a830'};margin:0"></i>
+      <a href="#" data-flywp="${w.lon},${w.lat}" style="color:var(--text)">${esc(w.nome)}</a>
+      <a href="#" data-rtwp="${w.lat},${w.lon}" data-name="${esc(w.nome)}" style="color:var(--accent)" title="Traçar rota">🛣</a>
+      <a href="#" data-delwp="${esc(w.id)}" style="color:var(--danger)" title="Remover">×</a>
+    </span>`).join("");
+  box.querySelectorAll("[data-flywp]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const [lon, lat] = a.dataset.flywp.split(",").map(Number);
+    mapa.flyTo({ center: [lon, lat], zoom: 14 });
+  }));
+  box.querySelectorAll("[data-rtwp]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const [lat, lon] = a.dataset.rtwp.split(",").map(Number);
+    window.routeToWp(lat, lon, a.dataset.name);
+  }));
+  box.querySelectorAll("[data-delwp]").forEach((a) => a.addEventListener("click", async (e) => {
+    e.preventDefault();
+    const r = await fetch("/api/waypoints/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: a.dataset.delwp }) });
+    if (r.ok) { waypoints = (await r.json()).waypoints; renderWaypoints(); }
+  }));
+}
+
+window.routeToWp = function (lat, lon, nome) {
+  document.querySelector('[data-mtab="rotas"]').click();
+  destCoord = [lat, lon];
+  document.getElementById("rt-dest").value = nome || `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+  document.getElementById("rt-modo").value = "rapida";
+  calcularRota();
+};
+
+function renderSavedRoutes() {
+  const box = document.getElementById("saved-routes-list");
+  if (!savedRoutes.length) {
+    box.innerHTML = '<span style="font-size:12.5px;color:var(--muted)">Nenhuma rota salva ainda. Trace uma rota acima e clique em "Salvar no Raspberry".</span>';
+    return;
+  }
+  box.innerHTML = savedRoutes.map((rt, idx) => `
+    <span class="saved-pill">
+      <a href="#" data-loadrt="${idx}" style="color:var(--accent);font-weight:700">🛣 ${esc(rt.nome)} (${rt.dist_km} km)</a>
+      <a href="#" data-gpxrt="${idx}" style="color:var(--text)" title="Exportar GPX">GPX</a>
+      <a href="#" data-delrt="${esc(rt.id)}" style="color:var(--danger)" title="Apagar">×</a>
+    </span>`).join("");
+  box.querySelectorAll("[data-loadrt]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const rt = savedRoutes[Number(a.dataset.loadrt)];
+    drawRouteOnMap(rt.coords, true);
+    const az = azimute(rt.coords[0], rt.coords[rt.coords.length - 1]);
+    showRouteSummary({
+      tipo: "rodovias_osm", dist_km: rt.dist_km, vias: rt.vias || [], coords: rt.coords,
+      azimute_deg: az.deg, azimute_dir: az.dir,
+      tempo_carro_h: +(rt.dist_km / 58).toFixed(2), tempo_bike_h: +(rt.dist_km / 14).toFixed(2),
+      tempo_pe_h: +(rt.dist_km / 4.2).toFixed(2), combustivel_l: +(rt.dist_km / 10).toFixed(1),
+      agua_pe_l: +Math.max(1, (rt.dist_km / 4.2) * 0.6).toFixed(1)
+    });
+  }));
+  box.querySelectorAll("[data-gpxrt]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const rt = savedRoutes[Number(a.dataset.gpxrt)];
+    exportGPX(rt.nome, rt.coords);
+  }));
+  box.querySelectorAll("[data-delrt]").forEach((a) => a.addEventListener("click", async (e) => {
+    e.preventDefault();
+    const r = await fetch("/api/routes/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: a.dataset.delrt }) });
+    if (r.ok) { savedRoutes = (await r.json()).rotas; renderSavedRoutes(); }
+  }));
+}
+
+// === INICIALIZACAO ===
+async function bootstrap() {
+  // Tabs do painel
+  document.querySelectorAll("[data-mtab]").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("[data-mtab]").forEach((x) => x.classList.remove("ativo"));
+      b.classList.add("ativo");
+      document.querySelectorAll(".mtab-pane").forEach((p) => (p.style.display = "none"));
+      document.getElementById("mtab-" + b.dataset.mtab).style.display = "";
+      if (b.dataset.mtab === "efemerides") updateEphemeris();
+    });
+  });
+
+  // Carrega cidades, waypoints e rotas salvas em paralelo
+  try { const st = await fetch('/api/status').then(r=>r.ok?r.json():null); if (st && st.hardware && st.hardware.gps) { BASE = [st.hardware.gps.lon, st.hardware.gps.lat]; origCoord = [st.hardware.gps.lat, st.hardware.gps.lon]; } } catch(_) {}
+  const [cRes, wRes, rRes] = await Promise.all([
+    fetch("/mapa/cidades-br.json").then((r) => r.ok ? r.json() : []).catch(() => []),
+    fetch("/api/waypoints", { cache: "no-store" }).then((r) => r.ok ? r.json() : { waypoints: [] }).catch(() => ({ waypoints: [] })),
+    fetch("/api/routes", { cache: "no-store" }).then((r) => r.ok ? r.json() : { rotas: [] }).catch(() => ({ rotas: [] })),
+  ]);
+  cidades = cRes;
+  waypoints = wRes.waypoints || [];
+  savedRoutes = rRes.rotas || [];
+
+  attachAutocomplete("rt-orig", "ac-orig", (it) => { origCoord = [it.lat, it.lon]; });
+  attachAutocomplete("rt-dest", "ac-dest", (it) => { destCoord = [it.lat, it.lon]; });
+  attachAutocomplete("city-search", "ac-city", (it) => {
+    if (buscaMarker) buscaMarker.remove();
+    buscaMarker = new maplibregl.Marker({ color: "#4ade80" }).setLngLat([it.lon, it.lat])
+      .setPopup(new maplibregl.Popup().setHTML(`<strong>${esc(it.label)}</strong><br><button type="button" onclick="window.routeToWp(${it.lat},${it.lon},'${esc(it.label).replace(/'/g,"")}')" style="margin-top:6px;padding:4px 8px;font-size:12px">🛣 Traçar rota até aqui</button>`))
+      .addTo(mapa);
+    mapa.flyTo({ center: [it.lon, it.lat], zoom: 12.5 });
+  });
+
+  const hoje = new Date();
+  document.getElementById("eph-date").value = hoje.toISOString().slice(0, 10);
+  document.getElementById("eph-date").addEventListener("change", updateEphemeris);
+  updateEphemeris();
+
+  // Inicia mapa offline
+  const protocolo = new pmtiles.Protocol();
+  maplibregl.addProtocol("pmtiles", protocolo.tile);
+  document.getElementById("btn-estilo").textContent = temaClaro ? "🌙 Escuro" : "☀ Claro";
+
+  mapa = new maplibregl.Map({ container: "mapa", style: buildStyle(temaClaro), center: BASE, zoom: 12, maxZoom: 16 });
+  mapa.addControl(new maplibregl.NavigationControl(), "top-right");
+  mapa.addControl(new maplibregl.FullscreenControl(), "top-right");
+  mapa.addControl(new maplibregl.ScaleControl({ maxWidth: 140, unit: "metric" }), "bottom-left");
+
+  mapa.on("load", () => {
+    ensureOverlays();
+    renderWaypoints();
+    renderSavedRoutes();
+    document.getElementById("modo").textContent = `100% Offline: Brasil PMTiles (2,0 GB) · ${cidades.length} cidades · Roteamento A* rodoviário ativo.`;
+
+    // Deep link ?destino=lat,lon&nome=...
+    const qs = new URLSearchParams(location.search);
+    if (qs.get("destino")) {
+      const parts = qs.get("destino").split(",").map(Number);
+      if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+        window.routeToWp(parts[0], parts[1], qs.get("nome") || "Destino");
+      }
+    }
+  });
+
+  mapa.on("mousemove", (e) => { document.getElementById("hud-pos").textContent = e.lngLat.lat.toFixed(4) + ", " + e.lngLat.lng.toFixed(4); });
+  mapa.on("zoom", () => { document.getElementById("hud-zoom").textContent = mapa.getZoom().toFixed(1); });
+
+  mapa.on("click", (e) => {
+    const pt = [e.lngLat.lng, e.lngLat.lat];
+    if (pickMode === "orig") {
+      origCoord = [e.lngLat.lat, e.lngLat.lng];
+      document.getElementById("rt-orig").value = `${e.lngLat.lat.toFixed(4)}, ${e.lngLat.lng.toFixed(4)}`;
+      document.getElementById("rt-pick-hint").textContent = "Origem marcada no mapa.";
+      pickMode = null;
+      return;
+    }
+    if (pickMode === "dest") {
+      destCoord = [e.lngLat.lat, e.lngLat.lng];
+      document.getElementById("rt-dest").value = `${e.lngLat.lat.toFixed(4)}, ${e.lngLat.lng.toFixed(4)}`;
+      document.getElementById("rt-pick-hint").textContent = "";
+      pickMode = null;
+      calcularRota();
+      return;
+    }
+    if (pickMode === "wp") {
+      document.getElementById("wp-coords").value = `${e.lngLat.lat.toFixed(5)}, ${e.lngLat.lng.toFixed(5)}`;
+      pickMode = null;
+      return;
+    }
+    if (pickMode === "manual") {
+      manualPts.push(pt);
+      if (manualPts.length >= 2) {
+        let km = 0;
+        for (let i = 1; i < manualPts.length; i++) km += haversineKm(manualPts[i - 1], manualPts[i]);
+        const az = azimute(manualPts[0], manualPts[manualPts.length - 1]);
+        drawRouteOnMap(manualPts, false);
+        showRouteSummary({
+          tipo: "manual", dist_km: +km.toFixed(2), vias: [`${manualPts.length} pontos manuais`], coords: manualPts,
+          azimute_deg: az.deg, azimute_dir: az.dir,
+          tempo_carro_h: +(km / 45).toFixed(2), tempo_bike_h: +(km / 14).toFixed(2),
+          tempo_pe_h: +(km / 4.2).toFixed(2), combustivel_l: +(km / 10).toFixed(1),
+          agua_pe_l: +Math.max(1, (km / 4.2) * 0.6).toFixed(1)
+        });
+      } else {
+        ensureOverlays();
+        mapa.getSource("rota-src").setData({ type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Point", coordinates: pt } }] });
+      }
+      return;
+    }
+    if (pickMode === "regua") {
+      if (reguaPts.length >= 2) reguaPts = [];
+      reguaPts.push(pt);
+      ensureOverlays();
+      const feats = reguaPts.map((p) => ({ type: "Feature", geometry: { type: "Point", coordinates: p } }));
+      if (reguaPts.length === 2) {
+        feats.push({ type: "Feature", geometry: { type: "LineString", coordinates: reguaPts } });
+        const km = haversineKm(reguaPts[0], reguaPts[1]);
+        const az = azimute(reguaPts[0], reguaPts[1]);
+        document.getElementById("hud-regua").innerHTML = `RÉGUA: <strong>${km < 1 ? Math.round(km * 1000) + " m" : km.toFixed(2) + " km"}</strong> · AZIMUTE: <strong>${az.deg}° (${az.dir})</strong> · A pé: <strong>${fmtHours(km / 4.2)}</strong>`;
+      } else {
+        document.getElementById("hud-regua").textContent = "Ponto A marcado. Clique no Ponto B.";
+      }
+      mapa.getSource("regua-src").setData({ type: "FeatureCollection", features: feats });
+      return;
+    }
+    // Clique em POI nativo do mapa
+    const feats = mapa.queryRenderedFeatures(e.point, {
+      layers: ["pois-saude", "pois-seguranca", "pois-suprimentos", "transporte-pontos"].filter((l) => mapa.getLayer(l))
+    });
+    if (feats.length) {
+      const p = feats[0].properties || {};
+      const nome = p.name || p.iata || "Ponto de interesse";
+      const tipo = p.amenity || p.shop || p.kind || "";
+      new maplibregl.Popup().setLngLat(e.lngLat).setHTML(
+        `<strong>${esc(nome)}</strong><br><span style="color:#f0a830">${esc(tipo)}</span><br><small class="mono">${e.lngLat.lat.toFixed(5)}, ${e.lngLat.lng.toFixed(5)}</small>` +
+        `<br><button type="button" onclick="window.routeToWp(${e.lngLat.lat},${e.lngLat.lng},'${esc(nome).replace(/'/g,"")}')" style="margin-top:6px;padding:4px 8px;font-size:12px">🛣 Traçar rota até aqui</button>`
+      ).addTo(mapa);
+    }
+  });
+
+  // Botoes de controle
+  document.getElementById("btn-calc-rota").addEventListener("click", calcularRota);
+  document.getElementById("btn-limpar-rota").addEventListener("click", limparRota);
+  document.getElementById("btn-pick-orig").addEventListener("click", () => { pickMode = "orig"; document.getElementById("rt-pick-hint").textContent = "Clique no mapa para escolher a Origem."; });
+  document.getElementById("btn-pick-dest").addEventListener("click", () => { pickMode = "dest"; document.getElementById("rt-pick-hint").textContent = "Clique no mapa para escolher o Destino."; });
+  document.getElementById("btn-wp-pick").addEventListener("click", () => { pickMode = "wp"; document.getElementById("hud-regua").textContent = "Clique no mapa para capturar as coordenadas do ponto tático."; });
+  document.getElementById("btn-regua").addEventListener("click", () => {
+    pickMode = pickMode === "regua" ? null : "regua";
+    document.getElementById("btn-regua").classList.toggle("ativo", pickMode === "regua");
+    if (pickMode !== "regua") {
+      reguaPts = [];
+      if (mapa.getSource("regua-src")) mapa.getSource("regua-src").setData({ type: "FeatureCollection", features: [] });
+      document.getElementById("hud-regua").textContent = "Régua desativada.";
+    } else {
+      document.getElementById("hud-regua").textContent = "Clique em 2 pontos no mapa para medir distância e azimute.";
+    }
+  });
+
+  document.getElementById("btn-save-rota").addEventListener("click", async () => {
+    if (!currentRoute || !currentRoute.coords) return;
+    const nome = document.getElementById("rt-save-nome").value.trim() || "Rota de deslocamento";
+    const r = await fetch("/api/routes/save", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome, dist_km: currentRoute.dist_km, vias: currentRoute.vias || [], coords: currentRoute.coords })
+    });
+    if (r.ok) {
+      savedRoutes = (await r.json()).rotas;
+      renderSavedRoutes();
+      document.getElementById("rt-save-nome").value = "";
+      document.getElementById("rt-pick-hint").textContent = "✓ Rota salva no Raspberry Pi!";
+    }
+  });
+
+  document.getElementById("btn-gpx").addEventListener("click", () => {
+    if (currentRoute && currentRoute.coords) exportGPX(document.getElementById("rt-save-nome").value.trim() || "rota-lemos", currentRoute.coords);
+  });
+
+  document.getElementById("btn-wp-save").addEventListener("click", async () => {
+    const raw = document.getElementById("wp-coords").value.trim().replace(/;/g, ",");
+    const parts = raw.split(/[\s,]+/).map(Number).filter((n) => !Number.isNaN(n));
+    if (parts.length < 2) { alert("Clique em 'Clicar no Mapa para Marcar' ou digite Lat, Lon."); return; }
+    const nome = document.getElementById("wp-nome").value.trim() || "Ponto tático";
+    const r = await fetch("/api/waypoints/add", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome, cat: document.getElementById("wp-cat").value, lat: parts[0], lon: parts[1], nota: document.getElementById("wp-nota").value.trim() })
+    });
+    if (r.ok) {
+      waypoints = (await r.json()).waypoints;
+      renderWaypoints();
+      document.getElementById("wp-nome").value = "";
+      document.getElementById("wp-nota").value = "";
+    }
+  });
+
+  document.getElementById("btn-estilo").addEventListener("click", () => {
+    temaClaro = !temaClaro;
+    localStorage.setItem("lemos_mapa_claro", temaClaro ? "1" : "0");
+    document.getElementById("btn-estilo").textContent = temaClaro ? "🌙 Escuro" : "☀ Claro";
+    mapa.setStyle(buildStyle(temaClaro));
+    mapa.once("styledata", () => {
+      ensureOverlays();
+      if (currentRoute && currentRoute.coords) drawRouteOnMap(currentRoute.coords, false);
+    });
+  });
+
+  document.querySelectorAll("[data-fly]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [lon, lat, z] = btn.dataset.fly.split(",").map(Number);
+      mapa.flyTo({ center: [lon, lat], zoom: z, speed: 1.4 });
+    });
+  });
+
+  document.getElementById("form-coord").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const parts = document.getElementById("inp-coord").value.trim().replace(/;/g, ",").split(/[\s,]+/).map(Number).filter((n) => !Number.isNaN(n));
+    if (parts.length < 2) return;
+    if (buscaMarker) buscaMarker.remove();
+    buscaMarker = new maplibregl.Marker({ color: "#4ade80" }).setLngLat([parts[1], parts[0]]).addTo(mapa);
+    mapa.flyTo({ center: [parts[1], parts[0]], zoom: 14 });
+  });
+
+  document.getElementById("btn-gps").addEventListener("click", () => {
+    const st = window.LEMOS_STATUS;
+    if (st && st.hardware && st.hardware.gps && st.hardware.gps.fix) {
+      origCoord = [st.hardware.gps.lat, st.hardware.gps.lon];
+      mapa.flyTo({ center: [st.hardware.gps.lon, st.hardware.gps.lat], zoom: 14 });
+      return;
+    }
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          origCoord = [pos.coords.latitude, pos.coords.longitude];
+          document.getElementById("rt-orig").value = `${origCoord[0].toFixed(4)}, ${origCoord[1].toFixed(4)}`;
+          mapa.flyTo({ center: [origCoord[1], origCoord[0]], zoom: 14 });
+        },
+        () => mapa.flyTo({ center: BASE, zoom: 12 }),
+        { timeout: 4000 }
+      );
+    } else mapa.flyTo({ center: BASE, zoom: 12 });
+  });
+}
+
+bootstrap();
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comunicação Offline — Lemos OS Survival</title>
+<link rel="stylesheet" href="/estilo.css">
+
+</head>
+<body>
+<header class="topo">
+  <div class="topo-inner">
+    <a class="marca-wrap" href="/">
+      <div class="emblema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <div class="marca"><small>SURVIVAL EDITION // v3.0</small><strong>Lemos OS</strong></div>
+    </a>
+    <div class="topo-util">
+      <div class="pill-status"><span id="dot-rede" class="dot"></span><span id="lbl-rede">SISTEMA OFFLINE PRONTO</span></div>
+      <div class="pill-status" id="relogio-topo">--:--:--</div>
+      <button type="button" class="btn-noturno" id="btn-noturno">VISÃO NOTURNA</button>
+    </div>
+    <nav class="menu" aria-label="Navegação principal">
+      <a href="/">Início</a>
+      <a href="/emergencia.html">✚ Emergência</a>
+      <a href="/mapa.html">Mapa & Rotas</a>
+      <a href="/chat.html">Chat & Voz</a>
+      <a href="/ferramentas.html">Ferramentas</a>
+      <a class="ativo" href="/biblioteca.html">Biblioteca</a>
+      <a href="/wiki/">Wikipédia</a>
+      <a href="/cofre.html">Cofre & PDFs</a>
+      <a href="/familia.html">Família</a>
+      <a href="/midia.html">Mídia</a>
+      <a href="/radio-bh.html">Rádio</a>
+      <a href="/sistema.html">Sistema</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-box">
+      <div class="kicker">MANUAL DE CAMPO · REDE & RF</div>
+      <h1>Comunicação Offline</h1>
+      <p style="margin:8px 0 0"><a class="botao sec" style="margin:0" href="/biblioteca.html">← Voltar para Biblioteca</a></p>
+    </div>
+    <aside class="lugar">
+      <span>CONSULTA OFFLINE</span>
+      <strong>Salvo no Cartão SD</strong>
+      <p>Informação geral de referência rápida. Em emergências médicas reais, acione socorro profissional sempre que disponível.</p>
+    </aside>
+  </section>
+  
+  <div class="lista">
+  <p><strong>Rede própria LEMOS-SURVIVAL:</strong> Funciona como intranet de emergência sem internet nem torre de celular. Celulares e notebooks conectam na rede Wi-Fi <code>LEMOS-SURVIVAL</code> (canal 11) e acessam <code>http://192.168.50.1</code> para usar Wikipédia, mapas, manuais e o <a href="/chat.html" style="color:var(--accent);text-decoration:underline">Chat Local</a>.</p>
+  <p><strong>Dois rádios Wi-Fi:</strong> O Wi-Fi integrado do Pi 3 (<code>wlan0</code>, canal 4) mantém a conexão com a rede da casa, enquanto o adaptador USB (<code>wlan1</code>, canal 11) cria o hotspot <code>LEMOS-SURVIVAL</code> simultaneamente sem sobreposição de canal.</p>
+  <p><strong>Recepção de rádio (RTL-SDR):</strong> O módulo de rádio é apenas receptor. FM comercial (76 a 108 MHz) pode ser ouvida via <code>lemos-radio &lt;MHz&gt;</code>; faixas de HF/ondas curtas exigem receptor compatível como o RTL-SDR Blog V4.</p>
+  <p><strong>Aviso legal:</strong> Este sistema não decodifica transmissões criptografadas e não transmite em RF. Transmissões em rádio exigem licença da Anatel, exceto faixas isentas regulamentadas.</p>
+</div>
+
+  <footer>
+    <span>Lemos OS Survival Edition · Operação 100% local sem dependência de internet</span>
+    <span class="mono" data-stat="uptime">Uptime --</span>
+  </footer>
+</main>
+<script src="/lemos-ui.js"></script>
+
+</body>
+</html>

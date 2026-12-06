@@ -1,0 +1,271 @@
+/* Lemos OS Survival Edition v2.0 — Tema Tatico de Alto Contraste para Wikipedia Offline (/wiki/) */
+:root {
+  --lw-bg: #0c0e0b;
+  --lw-surface: #141812;
+  --lw-card: #1a1f17;
+  --lw-line: #2c3527;
+  --lw-text: #f3efe6;
+  --lw-muted: #b0b7a8;
+  --lw-accent: #f0a830;
+  --lw-accent-hi: #ffd166;
+  --lw-visited: #d4a359;
+  --lw-bar-h: 54px;
+}
+
+html.wiki-claro {
+  --lw-bg: #f8f6f0;
+  --lw-surface: #ffffff;
+  --lw-card: #f0ede4;
+  --lw-line: #d4cfc2;
+  --lw-text: #1a1c19;
+  --lw-muted: #52574f;
+  --lw-accent: #9a5d00;
+  --lw-accent-hi: #c47900;
+  --lw-visited: #6b4610;
+}
+
+html.modo-noturno {
+  --lw-bg: #050000 !important;
+  --lw-surface: #100202 !important;
+  --lw-card: #170404 !important;
+  --lw-line: #450d0d !important;
+  --lw-text: #ff5a52 !important;
+  --lw-muted: #ba443d !important;
+  --lw-accent: #ff3b30 !important;
+  --lw-accent-hi: #ff7b73 !important;
+  --lw-visited: #cc3a32 !important;
+}
+
+/* Barra fixa Lemos OS no topo de toda pagina da Wikipedia */
+#lemos-wiki-bar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 99999 !important;
+  background: rgba(12, 14, 11, 0.96) !important;
+  border-bottom: 1px solid var(--lw-line) !important;
+  backdrop-filter: blur(8px);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  color: var(--lw-text) !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+html.wiki-claro #lemos-wiki-bar { background: rgba(248, 246, 240, 0.96) !important; }
+html.modo-noturno #lemos-wiki-bar { background: rgba(8, 0, 0, 0.97) !important; }
+
+#lemos-wiki-bar * { box-sizing: border-box !important; }
+
+#lemos-wiki-bar .lwb-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 8px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+#lemos-wiki-bar a.lwb-btn,
+#lemos-wiki-bar button.lwb-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 6px 11px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--lw-line) !important;
+  background: var(--lw-card) !important;
+  color: var(--lw-text) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+}
+#lemos-wiki-bar a.lwb-primary {
+  background: var(--lw-accent) !important;
+  color: #141006 !important;
+  border-color: var(--lw-accent) !important;
+}
+#lemos-wiki-bar a.lwb-btn:hover,
+#lemos-wiki-bar button.lwb-btn:hover {
+  border-color: var(--lw-accent) !important;
+}
+
+#lemos-wiki-bar form.lwb-search {
+  display: flex !important;
+  flex: 1 1 220px !important;
+  gap: 6px !important;
+  margin: 0 !important;
+}
+#lemos-wiki-bar input.lwb-input {
+  flex: 1 !important;
+  min-width: 140px !important;
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--lw-line) !important;
+  background: var(--lw-bg) !important;
+  color: var(--lw-text) !important;
+  font-size: 14px !important;
+}
+#lemos-wiki-bar input.lwb-input:focus {
+  outline: none !important;
+  border-color: var(--lw-accent) !important;
+}
+
+/* Fundo e tipografia global */
+html, body, .mw-page-container, .mw-page-container-inner, .mw-content-container, #content, .mw-body, .vector-body, #bodyContent, #mw-content-text {
+  background-color: var(--lw-bg) !important;
+  background-image: none !important;
+  color: var(--lw-text) !important;
+}
+
+body {
+  margin: 0 !important;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  line-height: 1.65 !important;
+}
+
+.mw-page-container, .mw-body {
+  max-width: 1080px !important;
+  margin: 0 auto !important;
+  padding: 16px 20px 48px !important;
+  border: 0 !important;
+}
+
+/* Corrigir textos pretos inline (ex: Wiki Med, headers, caixas) */
+html:not(.wiki-claro) #mw-content-text,
+html:not(.wiki-claro) #mw-content-text p,
+html:not(.wiki-claro) #mw-content-text li,
+html:not(.wiki-claro) #mw-content-text dd,
+html:not(.wiki-claro) #mw-content-text dt,
+html:not(.wiki-claro) #mw-content-text span,
+html:not(.wiki-claro) #mw-content-text div,
+html:not(.wiki-claro) #mw-content-text font,
+html:not(.wiki-claro) #mw-content-text b,
+html:not(.wiki-claro) #mw-content-text strong,
+html:not(.wiki-claro) #mw-content-text em,
+html:not(.wiki-claro) #mw-content-text caption,
+html:not(.wiki-claro) h1,
+html:not(.wiki-claro) h2,
+html:not(.wiki-claro) h3,
+html:not(.wiki-claro) h4,
+html:not(.wiki-claro) h5,
+html:not(.wiki-claro) h6,
+html:not(.wiki-claro) .mw-first-heading,
+html:not(.wiki-claro) .mw-headline {
+  color: var(--lw-text) !important;
+}
+
+/* Links em alto contraste ambar */
+#mw-content-text a,
+#mw-content-text a span,
+#mw-content-text a font,
+.results a,
+.kiwix a,
+main a {
+  color: var(--lw-accent) !important;
+  text-decoration: none !important;
+}
+#mw-content-text a:visited,
+#mw-content-text a:visited span {
+  color: var(--lw-visited) !important;
+}
+#mw-content-text a:hover,
+#mw-content-text a:hover span,
+.results a:hover {
+  color: var(--lw-accent-hi) !important;
+  text-decoration: underline !important;
+}
+
+/* Títulos com separador discreto */
+.mw-body h1, .mw-body h2 {
+  border-bottom: 1px solid var(--lw-line) !important;
+  padding-bottom: 6px !important;
+  margin-top: 24px !important;
+}
+
+/* Tabelas, infoboxes, caixas e navboxes */
+html:not(.wiki-claro) table,
+html:not(.wiki-claro) .infobox,
+html:not(.wiki-claro) .wikitable,
+html:not(.wiki-claro) .navbox,
+html:not(.wiki-claro) .toc,
+html:not(.wiki-claro) .thumbinner,
+html:not(.wiki-claro) .mbox-text,
+html:not(.wiki-claro) .ambox,
+html:not(.wiki-claro) .hatnote,
+html:not(.wiki-claro) blockquote,
+html:not(.wiki-claro) pre,
+html:not(.wiki-claro) code,
+html:not(.wiki-claro) .mw-parser-output .sidebar {
+  background-color: var(--lw-surface) !important;
+  color: var(--lw-text) !important;
+  border-color: var(--lw-line) !important;
+}
+
+html:not(.wiki-claro) th,
+html:not(.wiki-claro) .infobox th,
+html:not(.wiki-claro) .infobox-above,
+html:not(.wiki-claro) .infobox-header,
+html:not(.wiki-claro) .navbox-title {
+  background-color: var(--lw-card) !important;
+  color: var(--lw-accent) !important;
+  border-color: var(--lw-line) !important;
+}
+
+html:not(.wiki-claro) td {
+  background-color: transparent !important;
+  color: var(--lw-text) !important;
+  border-color: var(--lw-line) !important;
+}
+
+/* Imagens e diagramas medicos: borda arredondada limpa; fundo claro suave em PNG/SVG para diagramas pretos nao sumirem */
+#mw-content-text img {
+  max-width: 100% !important;
+  height: auto !important;
+  border-radius: 10px !important;
+}
+html:not(.wiki-claro) #mw-content-text img[src$=".png"],
+html:not(.wiki-claro) #mw-content-text img[src$=".svg"],
+html:not(.wiki-claro) #mw-content-text img[src*=".svg."] {
+  background-color: #ece9e0 !important;
+  padding: 6px !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45) !important;
+}
+html.modo-noturno img {
+  filter: sepia(1) hue-rotate(-55deg) saturate(3.5) brightness(0.62) !important;
+}
+
+/* Home e Busca do proprio Kiwix (/wiki/ e /wiki/search) */
+html:not(.wiki-claro) .kiwix,
+html:not(.wiki-claro) .book__list,
+html:not(.wiki-claro) .book,
+html:not(.wiki-claro) .book__header,
+html:not(.wiki-claro) .header,
+html:not(.wiki-claro) .results,
+html:not(.wiki-claro) .result,
+html:not(.wiki-claro) .footer {
+  background-color: var(--lw-bg) !important;
+  color: var(--lw-text) !important;
+  border-color: var(--lw-line) !important;
+}
+html:not(.wiki-claro) .book {
+  background-color: var(--lw-surface) !important;
+  border: 1px solid var(--lw-line) !important;
+  border-radius: 12px !important;
+}
+html:not(.wiki-claro) .book__title,
+html:not(.wiki-claro) .book__description,
+html:not(.wiki-claro) .book__tags,
+html:not(.wiki-claro) .results p,
+html:not(.wiki-claro) .results cite {
+  color: var(--lw-text) !important;
+}
+html:not(.wiki-claro) input[type="search"],
+html:not(.wiki-claro) input[type="text"],
+html:not(.wiki-claro) select {
+  background-color: var(--lw-surface) !important;
+  color: var(--lw-text) !important;
+  border: 1px solid var(--lw-line) !important;
+  border-radius: 8px !important;
+}

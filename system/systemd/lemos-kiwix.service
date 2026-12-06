@@ -1,0 +1,14 @@
+[Unit]
+Description=Lemos OS Wikipedia & Knowledge Offline (Kiwix)
+After=local-fs.target network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/lemos-kiwix-start
+Restart=on-failure
+RestartSec=15
+Nice=5
+MemoryMax=220M
+
+[Install]
+WantedBy=multi-user.target

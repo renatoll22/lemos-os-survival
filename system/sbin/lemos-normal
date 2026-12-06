@@ -1,0 +1,6 @@
+#!/bin/bash
+set -u
+rm -f /etc/lemos-os/emergencia
+systemctl set-default graphical.target
+systemctl start lightdm 2>/dev/null || true
+printf '%s\n' "Modo normal ligado."

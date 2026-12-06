@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Mapa & Rotas Offline
+Comment=Mapa vetorial e rotas A* sem internet
+Exec=xdg-open http://127.0.0.1/mapa.html
+Icon=applications-internet
+Terminal=false

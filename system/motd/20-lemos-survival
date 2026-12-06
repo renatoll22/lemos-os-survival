@@ -1,0 +1,43 @@
+#!/bin/bash
+# Lemos OS Survival Edition v3.0 - Dynamic Tactical SSH Banner
+AMBER='\033[1;33m'
+GREEN='\033[1;32m'
+RED='\033[1;31m'
+DIM='\033[0;37m'
+RST='\033[0m'
+
+temp=$(awk '{printf "%.1f°C", $1/1000}' /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo "--")
+ram=$(free -m | awk '/Mem:/ {printf "%d/%d MB (%d MB livres)", $3, $2, $7}')
+sd=$(df -h / | awk 'NR==2 {printf "%s/%s (%s livre)", $3, $2, $4}')
+hd=$(df -h /mnt/externo 2>/dev/null | awk 'NR==2 {printf "%s/%s (%s livre)", $3, $2, $4}')
+[ -n "$hd" ] || hd="Desconectado"
+w0=$(ip -4 -o addr show dev wlan0 2>/dev/null | awk '{split($4,a,"/"); print a[1]; exit}')
+w1=$(ip -4 -o addr show dev wlan1 2>/dev/null | awk '{split($4,a,"/"); print a[1]; exit}')
+cli=$(/usr/sbin/iw dev wlan1 station dump 2>/dev/null | grep -c '^Station ' || true)
+up=$(uptime -p 2>/dev/null || uptime)
+
+srv_badge() {
+  if systemctl is-active --quiet "$1" 2>/dev/null; then
+    printf "${GREEN}●${RST} %s" "$2"
+  else
+    printf "${RED}●${RST} %s" "$2"
+  fi
+}
+
+echo ""
+printf "${AMBER}╔══════════════════════════════════════════════════════════════╗${RST}\n"
+printf "${AMBER}║${RST}  \033[1;97mLEMOS OS // SURVIVAL EDITION v3.0\033[0m    ${DIM}OPERAÇÃO 100%% OFFLINE${RST}  ${AMBER}║${RST}\n"
+printf "${AMBER}╚══════════════════════════════════════════════════════════════╝${RST}\n"
+printf "  ${AMBER}Sistema :${RST} %s  |  CPU: %s\n" "$up" "$temp"
+printf "  ${AMBER}Memória :${RST} %s\n" "$ram"
+printf "  ${AMBER}MicroSD :${RST} %s  |  ${AMBER}HD Ext:${RST} %s\n" "$sd" "$hd"
+printf "  ${AMBER}Rede AP :${RST} LEMOS-SURVIVAL (%s · Ch 11 · %s cliente(s))\n" "${w1:-192.168.50.1}" "${cli:-0}"
+printf "  ${AMBER}Portal  :${RST} http://%s/  |  Wikipédia: http://%s/wiki/\n" "${w0:-192.168.50.1}" "${w0:-192.168.50.1}"
+printf "  ${AMBER}Serviços:${RST} %b  %b  %b  %b  %b\n" \
+  "$(srv_badge nginx Portal)" \
+  "$(srv_badge lemos-kiwix Kiwix)" \
+  "$(srv_badge lemos-api API)" \
+  "$(srv_badge smbd Samba)" \
+  "$(srv_badge minidlna DLNA)"
+printf "  ${DIM}Comandos: sudo lemos-emergencia | sudo lemos-normal | sudo lemos-radio <MHz>${RST}\n"
+echo ""

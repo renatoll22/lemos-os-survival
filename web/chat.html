@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat & Voz Local — Lemos OS Survival</title>
+<link rel="stylesheet" href="/estilo.css">
+
+</head>
+<body>
+<header class="topo">
+  <div class="topo-inner">
+    <a class="marca-wrap" href="/">
+      <div class="emblema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg></div>
+      <div class="marca"><small>SURVIVAL EDITION // v3.0</small><strong>Lemos OS</strong></div>
+    </a>
+    <div class="topo-util">
+      <div class="pill-status"><span id="dot-rede" class="dot"></span><span id="lbl-rede">OFFLINE PRONTO</span></div>
+      <div class="pill-status" id="relogio-topo">--:--:--</div>
+      <button type="button" class="btn-noturno" id="btn-noturno">VISÃO NOTURNA</button>
+    </div>
+    <nav class="menu" aria-label="Navegação principal">
+      <a href="/">Início</a>
+      <a href="/emergencia.html">✚ Emergência</a>
+      <a href="/mapa.html">Mapa & Rotas</a>
+      <a class="ativo" href="/chat.html">Chat & Voz</a>
+      <a href="/ferramentas.html">Ferramentas</a>
+      <a href="/biblioteca.html">Biblioteca</a>
+      <a href="/wiki/">Wikipédia</a>
+      <a href="/cofre.html">Cofre & PDFs</a>
+      <a href="/familia.html">Família</a>
+      <a href="/midia.html">Mídia</a>
+      <a href="/radio-bh.html">Rádio</a>
+      <a href="/sistema.html">Sistema</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-box">
+      <div class="kicker">COMUNICAÇÃO LOCAL · TEXTO + RECADOS DE VOZ</div>
+      <h1>Chat &amp; Mural da Rede</h1>
+      <p class="lede">Qualquer celular ou PC conectado na rede <code>LEMOS-SURVIVAL</code> ou na rede da casa troca mensagens, alertas urgentes e <strong>recados de voz</strong> em tempo real sem internet.</p>
+    </div>
+    <aside class="lugar">
+      <span>STATUS DO CANAL</span>
+      <strong data-stat="chat">-- recados</strong>
+      <p>Atualização automática a cada 4s.<br>Recados de voz até 3 MB armazenados localmente.</p>
+    </aside>
+  </section>
+
+  <section class="grade-2">
+    <div class="painel" style="margin:0">
+      <h2 style="margin-top:0">Enviar mensagem ou áudio</h2>
+      <form id="form-chat" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <label for="autor" class="mono" style="font-size:11px;color:var(--muted)">SEU NOME / INDICATIVO</label>
+            <input id="autor" type="text" maxlength="24" placeholder="Ex: Base, Rádio 1, Equipe" required>
+          </div>
+          <div>
+            <label for="tipo" class="mono" style="font-size:11px;color:var(--muted)">CATEGORIA</label>
+            <select id="tipo">
+              <option value="normal">Recado normal</option>
+              <option value="recursos">Recursos / Suprimentos</option>
+              <option value="localizacao">Localização / Check-in</option>
+              <option value="alerta">ALERTA URGENTE</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="texto" class="mono" style="font-size:11px;color:var(--muted)">MENSAGEM</label>
+          <textarea id="texto" rows="3" maxlength="500" placeholder="Escreva seu recado, posição ou aviso..." required></textarea>
+        </div>
+        <div class="filtros" style="margin:0">
+          <button type="submit" style="margin:0">Enviar Texto</button>
+          <button type="button" class="sec quick-msg" style="margin:0" data-tipo="localizacao" data-msg="Check-in: estou bem e na base.">✓ Estou bem</button>
+          <button type="button" class="perigo quick-msg" style="margin:0" data-tipo="alerta" data-msg="ATENÇÃO: preciso de apoio imediato!">⚠ Alerta</button>
+        </div>
+      </form>
+
+      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+        <span class="mono" style="font-size:11px;color:var(--accent);font-weight:700">🎙 RECADO DE VOZ OFFLINE</span>
+        <div class="filtros" style="margin:8px 0 4px">
+          <button type="button" id="btn-rec" class="sec" style="margin:0">🎙 Gravar Áudio</button>
+          <label class="botao sec" style="margin:0;cursor:pointer">
+            📎 Enviar / Gravar do Celular
+            <input type="file" id="inp-voz" accept="audio/*" capture="microphone" style="display:none">
+          </label>
+        </div>
+        <div id="voz-status" class="mono" style="font-size:12px;color:var(--muted)"></div>
+      </div>
+    </div>
+
+    <div class="painel" style="margin:0;display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h2 style="margin:0">Histórico local</h2>
+        <span class="tag ok">AO VIVO</span>
+      </div>
+      <div class="chat-feed" id="feed">Carregando recados...</div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Lemos OS Survival Edition v3.0 · 100% local e autônomo sem internet</span>
+    <span class="mono" data-stat="uptime">Uptime --</span>
+  </footer>
+</main>
+<script src="/lemos-ui.js"></script>
+<script>
+const feed = document.getElementById("feed");
+const autorEl = document.getElementById("autor");
+const tipoEl = document.getElementById("tipo");
+const textoEl = document.getElementById("texto");
+const vozSt = document.getElementById("voz-status");
+autorEl.value = localStorage.getItem("lemos_autor") || "";
+
+const LABELS = { normal: "RECADO", recursos: "RECURSOS", localizacao: "CHECK-IN", alerta: "URGENTE" };
+const TAGS = { normal: "", recursos: "warn", localizacao: "info", alerta: "danger" };
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+let lastCount = -1;
+function renderMsgs(msgs) {
+  if (!msgs || !msgs.length) { feed.innerHTML = '<p style="color:var(--muted)">Nenhuma mensagem ainda.</p>'; return; }
+  if (msgs.length === lastCount && document.querySelector("audio:not([paused])")) return;
+  lastCount = msgs.length;
+  const atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 70;
+  feed.innerHTML = msgs.map((m) => `
+    <article class="msg ${esc(m.tipo || 'normal')}">
+      <div class="msg-head">
+        <span><strong>${esc(m.autor)}</strong> <span class="tag ${TAGS[m.tipo] || ''}" style="margin-left:6px">${LABELS[m.tipo] || 'RECADO'}</span></span>
+        <time>${esc(m.hora)}</time>
+      </div>
+      <p>${esc(m.texto)}</p>
+      ${m.audio ? `<audio controls preload="none" src="${esc(m.audio)}"></audio>` : ""}
+    </article>`).join("");
+  if (atBottom) feed.scrollTop = feed.scrollHeight;
+}
+
+async function loadChat() {
+  try {
+    const r = await fetch("/api/chat", { cache: "no-store" });
+    if (r.ok) renderMsgs((await r.json()).mensagens);
+  } catch (_) {}
+}
+
+document.getElementById("form-chat").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const autor = autorEl.value.trim() || "Visitante";
+  const texto = textoEl.value.trim();
+  if (!texto) return;
+  localStorage.setItem("lemos_autor", autor);
+  const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ autor, tipo: tipoEl.value, texto }) });
+  if (r.ok) { textoEl.value = ""; lastCount = -1; renderMsgs((await r.json()).mensagens); feed.scrollTop = feed.scrollHeight; }
+});
+
+document.querySelectorAll(".quick-msg").forEach((b) => {
+  b.addEventListener("click", () => { tipoEl.value = b.dataset.tipo; textoEl.value = b.dataset.msg; textoEl.focus(); });
+});
+
+async function uploadVoiceBlob(blob, ext) {
+  const autor = autorEl.value.trim() || "Visitante";
+  localStorage.setItem("lemos_autor", autor);
+  vozSt.textContent = "Enviando áudio...";
+  const r = await fetch("/api/chat/audio", {
+    method: "POST",
+    headers: { "X-Autor": encodeURIComponent(autor), "X-Tipo": tipoEl.value, "X-Ext": ext },
+    body: blob,
+  });
+  if (r.ok) {
+    vozSt.textContent = "✓ Áudio publicado no mural!";
+    lastCount = -1;
+    renderMsgs((await r.json()).mensagens);
+    feed.scrollTop = feed.scrollHeight;
+  } else {
+    vozSt.textContent = "Erro ao enviar áudio (máx. 3 MB).";
+  }
+}
+
+document.getElementById("inp-voz").addEventListener("change", (ev) => {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const ext = (f.name.split(".").pop() || "ogg").toLowerCase();
+  uploadVoiceBlob(f, ext);
+  ev.target.value = "";
+});
+
+// Direct MediaRecorder when allowed by browser (localhost / HTTPS)
+let mediaRec = null, recChunks = [];
+const btnRec = document.getElementById("btn-rec");
+btnRec.addEventListener("click", async () => {
+  if (mediaRec && mediaRec.state === "recording") {
+    mediaRec.stop();
+    btnRec.textContent = "🎙 Gravar Áudio";
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    vozSt.textContent = "Em HTTP no celular, use o botão 'Enviar / Gravar do Celular' ao lado.";
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recChunks = [];
+    mediaRec = new MediaRecorder(stream);
+    mediaRec.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };
+    mediaRec.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      const blob = new Blob(recChunks, { type: mediaRec.mimeType || "audio/webm" });
+      uploadVoiceBlob(blob, (mediaRec.mimeType || "").includes("ogg") ? "ogg" : "webm");
+    };
+    mediaRec.start();
+    btnRec.textContent = "■ Parar e Enviar";
+    vozSt.textContent = "Gravando áudio... clique novamente para enviar.";
+  } catch (_) {
+    vozSt.textContent = "Microfone bloqueado em HTTP — use 'Enviar / Gravar do Celular' ao lado.";
+  }
+});
+
+loadChat();
+setInterval(loadChat, 4000);
+</script>
+</body>
+</html>
